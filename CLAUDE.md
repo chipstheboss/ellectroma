@@ -1,0 +1,52 @@
+# Ellectroma
+
+Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds, headphones, smartwatches, power banks.
+
+## Structure
+
+- `/frontend`: React, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS
+- `/backend`: PHP, current stable Laravel, REST API under `/api/v1`
+- Database: Supabase PostgreSQL. Images: Supabase Storage.
+
+## Rules
+
+- React never connects to Supabase directly. It only calls the Laravel API.
+- Database password and Supabase secret keys stay in `backend/.env`. Never put them in React.
+- Mobile first. Arabic by default (RTL), French second (LTR). Never mix languages on a page.
+- Original design and text. No third-party trademarks.
+- Never invent reviews, ratings, statistics, stock counts or timers.
+
+## Conventions
+
+- Laravel 13 needs PHP 8.3+; this project uses PHP 8.4 (see `README.md`).
+- API routes go in `backend/routes/api_v1.php`; the `/api/v1` prefix is added automatically.
+- Document every endpoint change in `backend/docs/openapi.yaml`; a test compares it with the routes.
+- Public answers use `app/Http/Resources`, admin answers use `app/Http/Resources/Admin`. Never return an admin resource from a public endpoint.
+- Create orders and change stock or order status only through `OrderService` and `CatalogService`, which lock the rows.
+- API messages go in both `backend/lang/ar` and `backend/lang/fr`.
+- Laravel's tables live in the private `laravel` schema, not `public`, which Supabase exposes through its Data API.
+- Product images use the `supabase` disk in `backend/config/filesystems.php`.
+- Change the database only through Laravel migrations, never in the Supabase dashboard.
+- Every new table must enable row level security with no policies, in the migration that creates it.
+- Price and stock checks, and row level security, only exist on PostgreSQL. Backend tests use in-memory SQLite; `phpunit.pgsql.xml` runs them on a local PostgreSQL. Tests must never touch Supabase.
+- Money is in MAD, stored as `decimal(10,2)`. Never send `cost_price`, `unit_cost` or `delivery_cost` to the storefront.
+- Every `VITE_` variable is visible to visitors, so never store a secret in one.
+- Text goes in `frontend/src/i18n/ar.ts` and `fr.ts`. The build fails if their keys differ.
+- Write `[TO FILL]` for missing business facts, never a guess. Contact details are in `frontend/src/config/business.ts`, long texts in `frontend/src/content`.
+- API types in `frontend/src/api/schema.d.ts` are generated: run `npm run api:types` after changing `openapi.yaml`.
+- In `frontend/src/router.tsx`, never share a route object between two routes: React Router empties `lazy` after loading.
+- The admin is in `frontend/src/admin`, loaded only at `/admin`. Never import it from the store. Its text is in `admin/ar.ts` and `admin/fr.ts`.
+- All statistics come from `StatisticsService`; React only displays them. When a formula changes, update its explanation (`f...` keys) in both languages.
+- Reviews can only be hidden with the reason `spam` or `abuse`, never for a low rating, and are never deleted.
+- In production Laravel serves the built app from `backend/public/build`. `PageService` writes the title, tags, product data and first API answers into the HTML. Its addresses, query keys and image `sizes` must match `frontend/src/router.tsx`, `queries.ts` and the pages.
+- Public catalogue reads go through `StorefrontService`, which caches them. A new model shown in the store must be added to `clearStorefrontOnChange` in `AppServiceProvider`. Never use this cache for orders.
+- Images go through `ImageService`, which saves `x.webp`, `x-480.webp` and `x.jpg`; the database keeps `x.webp`.
+- Pixels load only after consent, never in `/admin` or on review links, and never receive customer details. A new outside script also needs `SecurityHeaders`.
+- Read settings with `config()`, never `env()` outside `backend/config`: production caches them.
+- `php artisan store:check` lists what is unsafe or unfinished before launch. `scripts/package.ps1` builds the upload.
+- Use Tailwind's logical utilities (`ms-`, `pe-`, `text-start`), not left/right ones, so RTL works.
+
+## Checks
+
+- In `backend`: `php artisan test` and `vendor/bin/pint --test`
+- In `frontend`: `npm run lint` and `npm run build` (includes the type check)

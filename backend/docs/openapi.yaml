@@ -1,0 +1,1678 @@
+openapi: "3.1.0"
+info:
+  title: Ellectroma API
+  version: "1.0.0"
+  description: "Cash-on-delivery store for Morocco. Amounts are in MAD, sent as text with two decimals.\nPublic answers are in Arabic, or in French when Accept-Language asks for it. They never contain costs or stock counts."
+servers: [{url: "http://localhost:8000/api/v1", description: Local development}]
+security: [{session: []}]
+tags:
+  - {name: Store, description: Public}
+  - {name: Admin session, description: Cookie login}
+  - {name: Admin, description: Admin accounts only}
+paths:
+  /health:
+    get:
+      tags: [Store]
+      operationId: health
+      summary: Check that the API is running
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: object, required: [status], properties: {status: {type: string, const: ok}}}}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/AcceptLanguage"}]
+  /categories:
+    get:
+      tags: [Store]
+      operationId: listCategories
+      summary: List categories
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: array, items: {$ref: "#/components/schemas/Category"}}}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/AcceptLanguage"}]
+  /products:
+    get:
+      tags: [Store]
+      operationId: listProducts
+      summary: "List, search, filter and sort products"
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: category, in: query, schema: {type: string}, description: Category slug}
+        - {name: q, in: query, schema: {type: string}, description: Search in the product names}
+        - {name: min_price, in: query, schema: {type: number}}
+        - {name: max_price, in: query, schema: {type: number}}
+        - {name: in_stock, in: query, schema: {type: integer, enum: [0, 1]}}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [newest, price_asc, price_desc, name, best_selling], default: newest}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 48}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Product"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  "/products/{slug}":
+    get:
+      tags: [Store]
+      operationId: getProduct
+      summary: Get one product
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/ProductDetail"}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /packs:
+    get:
+      tags: [Store]
+      operationId: listPacks
+      summary: List packs
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: array, items: {$ref: "#/components/schemas/Pack"}}}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/AcceptLanguage"}]
+  "/packs/{slug}":
+    get:
+      tags: [Store]
+      operationId: getPack
+      summary: Get one pack
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Pack"}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /cities:
+    get:
+      tags: [Store]
+      operationId: listCities
+      summary: List delivery cities and fees
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: array, items: {$ref: "#/components/schemas/City"}}}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/AcceptLanguage"}]
+  /reviews:
+    get:
+      tags: [Store]
+      operationId: listReviews
+      summary: List approved reviews
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: product, in: query, schema: {type: string}, description: Product slug}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 48}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/Review"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /orders:
+    post:
+      tags: [Store]
+      operationId: createOrder
+      summary: Place a cash-on-delivery order
+      security: []
+      description: "Prices, fees and totals are calculated by the server. Price fields in the request are ignored.\nLimits: 10 requests a minute per address and 10 an hour per phone number."
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: "Random value created once per checkout, such as a UUID. Send the same one when retrying."
+          schema: {type: string, minLength: 16, maxLength: 64, pattern: "^[A-Za-z0-9_-]+$"}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OrderInput"}}}}
+      responses:
+        "200":
+          description: This key already created this order
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Order"}}}
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Order"}}}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  "/review-links/{token}":
+    get:
+      tags: [Store]
+      operationId: getReviewLink
+      summary: List the products a review link can review
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: token, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [products]
+                    properties:
+                      products:
+                        type: array
+                        items: {type: object, required: [id, name], properties: {id: {type: integer}, name: {type: string}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "410": {$ref: "#/components/responses/Gone"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  "/review-links/{token}/reviews":
+    post:
+      tags: [Store]
+      operationId: submitReviews
+      summary: Submit the reviews for a delivered order
+      security: []
+      description: Works once. Send every review for the order together.
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: token, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_name, reviews]
+              properties:
+                customer_name: {type: string, minLength: 2, maxLength: 60}
+                reviews:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [product_id, rating]
+                    properties:
+                      product_id: {type: integer}
+                      rating: {type: integer, minimum: 1, maximum: 5}
+                      comment: {type: [string, "null"], maxLength: 1000}
+      responses:
+        "201":
+          description: "Saved, waiting for approval"
+          content:
+            application/json: {schema: {type: object, required: [message], properties: {message: {type: string}}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "410": {$ref: "#/components/responses/Gone"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /csrf-cookie:
+    get:
+      tags: [Admin session]
+      operationId: getCsrfCookie
+      summary: Get the XSRF-TOKEN cookie
+      security: []
+      description: "Call before logging in. Then send the decoded cookie value in the X-XSRF-TOKEN header of every admin POST, PATCH and DELETE request."
+      responses: {"204": {description: Cookie set}}
+  /admin/login:
+    post:
+      tags: [Admin session]
+      operationId: login
+      summary: Log in as an admin
+      security: []
+      description: "Only works from the storefront address. Limits: 5 attempts a minute per email and address."
+      parameters: [{$ref: "#/components/parameters/AcceptLanguage"}, {$ref: "#/components/parameters/Xsrf"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: {email: {type: string, format: email}, password: {type: string, format: password}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminUser"}}}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /admin/logout:
+    post:
+      tags: [Admin session]
+      operationId: logout
+      summary: Log out
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+      responses:
+        "204": {description: Logged out}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+  /admin/me:
+    get:
+      tags: [Admin session]
+      operationId: me
+      summary: Get the logged-in admin
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminUser"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+  /admin/statistics:
+    get:
+      tags: [Admin]
+      operationId: statistics
+      summary: Get figures for orders placed between two dates
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}, required: true}
+        - {name: to, in: query, schema: {type: string, format: date}, required: true}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Statistics"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+  /admin/categories:
+    get:
+      tags: [Admin]
+      operationId: adminListCategories
+      summary: List categories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: array, items: {$ref: "#/components/schemas/AdminCategory"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    post:
+      tags: [Admin]
+      operationId: adminCreateCategory
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf: [{$ref: "#/components/schemas/CategoryInput"}, {type: object, required: [name_ar, name_fr, slug]}]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCategory"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/categories/{category}":
+    parameters: [{name: category, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetCategory
+      summary: Get a category
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCategory"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateCategory
+      summary: Update a category
+      description: Send only the fields to change.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/CategoryInput"}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCategory"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteCategory
+      summary: Delete a category
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  /admin/products:
+    get:
+      tags: [Admin]
+      operationId: adminListProducts
+      summary: List products
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string}, description: Category slug}
+        - {name: active, in: query, schema: {type: integer, enum: [0, 1]}}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [newest, price_asc, price_desc, name, stock], default: newest}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminProduct"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    post:
+      tags: [Admin]
+      operationId: adminCreateProduct
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: "#/components/schemas/ProductInput"}
+                - {type: object, required: [category_id, name_ar, name_fr, slug, price, cost_price]}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminProduct"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/products/{product}":
+    parameters: [{name: product, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetProduct
+      summary: Get a product
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminProduct"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateProduct
+      summary: Update a product
+      description: Send only the fields to change.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ProductInput"}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminProduct"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteProduct
+      summary: Delete a product
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  /admin/packs:
+    get:
+      tags: [Admin]
+      operationId: adminListPacks
+      summary: List packs
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminPack"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    post:
+      tags: [Admin]
+      operationId: adminCreatePack
+      summary: Create a pack
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: "#/components/schemas/PackInput"}
+                - {type: object, required: [name_ar, name_fr, slug, price, items]}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminPack"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/packs/{pack}":
+    parameters: [{name: pack, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetPack
+      summary: Get a pack
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminPack"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdatePack
+      summary: Update a pack
+      description: Send only the fields to change.
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PackInput"}}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminPack"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeletePack
+      summary: Delete a pack
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  /admin/cities:
+    get:
+      tags: [Admin]
+      operationId: adminListCities
+      summary: List cities
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: array, items: {$ref: "#/components/schemas/AdminCity"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    post:
+      tags: [Admin]
+      operationId: adminCreateCity
+      summary: Create a city
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - {$ref: "#/components/schemas/CityInput"}
+                - {type: object, required: [name_ar, name_fr, delivery_fee, delivery_cost]}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCity"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/cities/{city}":
+    parameters: [{name: city, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetCity
+      summary: Get a city
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCity"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateCity
+      summary: Update a city
+      description: Send only the fields to change.
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/CityInput"}}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCity"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteCity
+      summary: Delete a city
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  /admin/ad-spend:
+    get:
+      tags: [Admin]
+      operationId: adminListAdSpend
+      summary: List ad spend
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminAdSpend"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    post:
+      tags: [Admin]
+      operationId: adminCreateAdSpend
+      summary: Create an ad spend
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf: [{$ref: "#/components/schemas/AdSpendInput"}, {type: object, required: [date, platform, amount]}]
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminAdSpend"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/ad-spend/{ad_spend}":
+    parameters: [{name: ad_spend, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetAdSpend
+      summary: Get an ad spend
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminAdSpend"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateAdSpend
+      summary: Update an ad spend
+      description: Send only the fields to change.
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/AdSpendInput"}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminAdSpend"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteAdSpend
+      summary: Delete an ad spend
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  /admin/reviews:
+    get:
+      tags: [Admin]
+      operationId: adminListReviews
+      summary: List reviews
+      parameters:
+        - {name: review_status, in: query, schema: {type: string, enum: [pending, approved, hidden]}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminReview"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  "/admin/reviews/{review}":
+    parameters: [{name: review, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetReview
+      summary: Get a review
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminReview"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateReview
+      summary: Approve a review, or hide it as spam or abuse
+      requestBody:
+        required: true
+        content:
+          application/json: 
+            schema:
+              type: object
+              required: [approved]
+              properties:
+                approved: {type: boolean}
+                hidden_reason: {type: string, enum: [spam, abuse], description: Required when approved is false}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminReview"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  /admin/orders:
+    get:
+      tags: [Admin]
+      operationId: adminListOrders
+      summary: List orders
+      parameters:
+        - {name: q, in: query, schema: {type: string}, description: "Order number, customer name or phone"}
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/OrderStatus"}}
+        - {name: city_id, in: query, schema: {type: integer}}
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1}}
+        - {name: per_page, in: query, schema: {type: integer, minimum: 1, maximum: 100}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, links, meta]
+                properties:
+                  data: {type: array, items: {$ref: "#/components/schemas/AdminOrder"}}
+                  links: {type: object}
+                  meta:
+                    type: object
+                    properties:
+                      current_page: {type: integer}
+                      last_page: {type: integer}
+                      per_page: {type: integer}
+                      total: {type: integer}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /admin/orders/export:
+    get:
+      tags: [Admin]
+      operationId: adminExportOrders
+      summary: Download the filtered orders as CSV
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/OrderStatus"}}
+        - {name: city_id, in: query, schema: {type: integer}}
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+      responses:
+        "200":
+          description: "UTF-8, separated by semicolons. Costs are left out."
+          content: {text/csv: {schema: {type: string}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  "/admin/orders/{order}":
+    parameters: [{name: order, in: path, required: true, schema: {type: integer}}]
+    get:
+      tags: [Admin]
+      operationId: adminGetOrder
+      summary: Get a order
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminOrder"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "429": {$ref: "#/components/responses/TooMany"}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateOrder
+      summary: Correct the customer details or notes
+      description: Changing the city updates the delivery fee, delivery cost and total. It is refused once the order has shipped.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_name: {type: string}
+                phone: {type: string}
+                city_id: {type: integer}
+                address: {type: string}
+                notes: {type: [string, "null"]}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminOrder"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/orders/{order}/status":
+    parameters: [{name: order, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminChangeOrderStatus
+      summary: Change the status of an order
+      description: "Only the statuses in next_statuses are accepted. Refusing or returning an order puts its stock back, once."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties: {status: {$ref: "#/components/schemas/OrderStatus"}, note: {type: [string, "null"]}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminOrder"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/orders/{order}/review-link":
+    parameters: [{name: order, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminCreateReviewLink
+      summary: Create the single-use review link of a delivered order
+      description: The link is only shown in this response. Creating another one replaces an unused link.
+      requestBody:
+        content:
+          application/json: {schema: {type: object, properties: {locale: {type: string, enum: [ar, fr], default: ar}}}}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {type: object, required: [url], properties: {url: {type: string, format: uri}}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/products/{product}/stock":
+    parameters: [{name: product, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminAdjustStock
+      summary: Add or remove stock
+      description: "The change is relative, so orders placed at the same moment are still counted."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [change], properties: {change: {type: integer, examples: [20, -3]}}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminProduct"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/products/{product}/images":
+    parameters: [{name: product, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminUploadProductImage
+      summary: Upload a product image
+      description: At most 10 images per product.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: "JPG, PNG or WebP. At most 5 MB and 4000 x 4000 pixels."
+                alt_ar: {type: [string, "null"]}
+                alt_fr: {type: [string, "null"]}
+                position: {type: integer, minimum: 0}
+      responses:
+        "201":
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {$ref: "#/components/schemas/AdminProductImage"}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/products/{product}/images/{image}":
+    parameters:
+      - {name: product, in: path, required: true, schema: {type: integer}}
+      - {name: image, in: path, required: true, schema: {type: integer}}
+    patch:
+      tags: [Admin]
+      operationId: adminUpdateProductImage
+      summary: Change the text or position of an image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                alt_ar: {type: [string, "null"]}
+                alt_fr: {type: [string, "null"]}
+                position: {type: integer, minimum: 0}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties: {data: {$ref: "#/components/schemas/AdminProductImage"}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteProductImage
+      summary: Delete a product image
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/categories/{category}/image":
+    parameters: [{name: category, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminUploadCategoryImage
+      summary: Set the category image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: "JPG, PNG or WebP. At most 5 MB and 4000 x 4000 pixels."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminCategory"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/packs/{pack}/image":
+    parameters: [{name: pack, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminUploadPackImage
+      summary: Set the pack image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: "JPG, PNG or WebP. At most 5 MB and 4000 x 4000 pixels."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminPack"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
+components:
+  securitySchemes: {session: {type: apiKey, in: cookie, name: ellectroma-session, description: Set by /admin/login}}
+  parameters:
+    AcceptLanguage: {name: Accept-Language, in: header, schema: {type: string, enum: [ar, fr], default: ar}}
+    Xsrf:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: Decoded value of the XSRF-TOKEN cookie
+      schema: {type: string}
+  responses:
+    Unauthorized:
+      description: Not logged in
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Forbidden:
+      description: "Not an admin, or not sent from the storefront"
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    NotFound:
+      description: Not found
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Conflict:
+      description: Not possible in the current state
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Gone:
+      description: The link was already used
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    CsrfMismatch:
+      description: Missing or expired CSRF token
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+    Invalid:
+      description: Invalid data
+      content: {application/json: {schema: {$ref: "#/components/schemas/ValidationError"}}}
+    TooMany:
+      description: Too many requests
+      content: {application/json: {schema: {$ref: "#/components/schemas/Error"}}}
+      headers: {Retry-After: {description: Seconds to wait, schema: {type: integer}}}
+  schemas:
+    Error: {type: object, required: [message], properties: {message: {type: string}}}
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: {type: string}
+        errors: {type: object, additionalProperties: {type: array, items: {type: string}}}
+    OrderStatus: {type: string, enum: [new, confirmed, refused, shipped, out_for_delivery, delivered, returned]}
+    Category:
+      type: object
+      required: [slug, name, image]
+      properties: {slug: {type: string}, name: {type: string}, image: {type: [string, "null"], format: uri}}
+    Product:
+      type: object
+      required: [id, slug, name, category, price, old_price, in_stock, images]
+      properties:
+        id: {type: integer}
+        slug: {type: string}
+        name: {type: string}
+        category: {$ref: "#/components/schemas/Category"}
+        price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        old_price: {type: [string, "null"], description: Amount in MAD}
+        in_stock: {type: boolean}
+        images:
+          type: array
+          items:
+            type: object
+            required: [url, small_url, alt]
+            properties: {url: {type: string, format: uri}, small_url: {type: string, format: uri, description: At most 480 pixels wide}, alt: {type: string}}
+    ProductDetail:
+      allOf:
+        - {$ref: "#/components/schemas/Product"}
+        - type: object
+          required: [description, box_contents, specs, warranty_months, reviews_count, rating_average]
+          properties:
+            description: {type: [string, "null"]}
+            box_contents: {type: [string, "null"]}
+            specs:
+              type: array
+              items:
+                type: object
+                required: [label, value]
+                properties: {label: {type: string}, value: {type: string}}
+            warranty_months: {type: [integer, "null"]}
+            reviews_count: {type: integer}
+            rating_average: {type: [number, "null"], description: Null until there is an approved review}
+    Pack:
+      type: object
+      required: [id, slug, name, description, image, small_image, price, old_price, in_stock, items]
+      properties:
+        id: {type: integer}
+        slug: {type: string}
+        name: {type: string}
+        description: {type: [string, "null"]}
+        image: {type: [string, "null"], format: uri}
+        small_image: {type: [string, "null"], format: uri, description: At most 480 pixels wide}
+        price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        old_price: {type: [string, "null"], description: Amount in MAD}
+        in_stock: {type: boolean}
+        items:
+          type: array
+          items:
+            type: object
+            required: [slug, name, quantity]
+            properties: {slug: {type: string}, name: {type: string}, quantity: {type: integer}}
+    City:
+      type: object
+      required: [id, name, delivery_fee]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+    Review:
+      type: object
+      required: [customer_name, rating, comment, product, created_at]
+      properties:
+        customer_name: {type: string}
+        rating: {type: integer}
+        comment: {type: [string, "null"]}
+        product: {type: object, required: [slug, name], properties: {slug: {type: string}, name: {type: string}}}
+        created_at: {type: string, format: date-time}
+    OrderInput:
+      type: object
+      required: [name, phone, city_id, address, items]
+      properties:
+        name: {type: string, minLength: 2, maxLength: 100}
+        phone: {type: string, description: "05, 06, 07 or +212. Saved as +212.", examples: ["0612345678"]}
+        city_id: {type: integer}
+        address: {type: string, minLength: 5, maxLength: 500}
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            oneOf:
+              - type: object
+                required: [product_id, quantity]
+                properties: {product_id: {type: integer}, quantity: {type: integer, minimum: 1, maximum: 10}}
+              - type: object
+                required: [pack_id, quantity]
+                properties: {pack_id: {type: integer}, quantity: {type: integer, minimum: 1, maximum: 10}}
+        company_website: {type: string, maxLength: 0, description: Honeypot. Hide it from people and leave it empty.}
+    Order:
+      type: object
+      required: [number, status, items, subtotal, delivery_fee, total]
+      properties:
+        number: {type: string}
+        status: {$ref: "#/components/schemas/OrderStatus"}
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, unit_price, quantity, line_total]
+            properties:
+              name: {type: string}
+              unit_price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+              quantity: {type: integer}
+              line_total: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        subtotal: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        total: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+    AdminUser:
+      type: object
+      required: [name, email]
+      properties: {name: {type: string}, email: {type: string, format: email}}
+    AdminCategory:
+      type: object
+      properties:
+        id: {type: integer}
+        name_ar: {type: string}
+        name_fr: {type: string}
+        slug: {type: string}
+        image: {type: [string, "null"], format: uri}
+        position: {type: integer}
+        products_count: {type: integer}
+    CategoryInput:
+      type: object
+      properties:
+        name_ar: {type: string}
+        name_fr: {type: string}
+        slug: {type: string}
+        position: {type: integer, minimum: 0}
+    AdminProductImage:
+      type: object
+      required: [id, url, alt_ar, alt_fr, position]
+      properties:
+        id: {type: integer}
+        url: {type: string, format: uri}
+        alt_ar: {type: [string, "null"]}
+        alt_fr: {type: [string, "null"]}
+        position: {type: integer}
+    AdminProduct:
+      type: object
+      properties:
+        id: {type: integer}
+        category_id: {type: integer}
+        name_ar: {type: string}
+        name_fr: {type: string}
+        slug: {type: string}
+        description_ar: {type: [string, "null"]}
+        description_fr: {type: [string, "null"]}
+        box_contents_ar: {type: [string, "null"]}
+        box_contents_fr: {type: [string, "null"]}
+        specs:
+          type: array
+          items:
+            type: object
+            required: [label_ar, label_fr, value_ar, value_fr]
+            properties:
+              label_ar: {type: string}
+              label_fr: {type: string}
+              value_ar: {type: string}
+              value_fr: {type: string}
+        warranty_months: {type: [integer, "null"]}
+        price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        old_price: {type: [string, "null"], description: Amount in MAD}
+        cost_price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        stock: {type: integer}
+        active: {type: boolean}
+        images: {type: array, items: {$ref: "#/components/schemas/AdminProductImage"}}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    ProductInput:
+      type: object
+      properties:
+        category_id: {type: integer}
+        name_ar: {type: string}
+        name_fr: {type: string}
+        slug: {type: string}
+        description_ar: {type: [string, "null"]}
+        description_fr: {type: [string, "null"]}
+        box_contents_ar: {type: [string, "null"]}
+        box_contents_fr: {type: [string, "null"]}
+        specs:
+          type: array
+          items:
+            type: object
+            required: [label_ar, label_fr, value_ar, value_fr]
+            properties:
+              label_ar: {type: string}
+              label_fr: {type: string}
+              value_ar: {type: string}
+              value_fr: {type: string}
+        warranty_months: {type: [integer, "null"], minimum: 0, maximum: 120}
+        price: {type: number, minimum: 0, multipleOf: 0.01}
+        old_price: {type: [number, "null"], description: Must be above price}
+        cost_price: {type: number, minimum: 0, multipleOf: 0.01}
+        stock: {type: integer, minimum: 0, description: "Only when creating. Later, use the stock endpoint."}
+        active: {type: boolean}
+    AdminPack:
+      type: object
+      properties:
+        id: {type: integer}
+        name_ar: {type: string}
+        name_fr: {type: string}
+        slug: {type: string}
+        description_ar: {type: [string, "null"]}
+        description_fr: {type: [string, "null"]}
+        image: {type: [string, "null"], format: uri}
+        price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        old_price: {type: [string, "null"], description: Amount in MAD}
+        active: {type: boolean}
+        available_quantity: {type: integer}
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: {type: integer}
+              name_ar: {type: string}
+              name_fr: {type: string}
+              quantity: {type: integer}
+    PackInput:
+      type: object
+      properties:
+        name_ar: {type: string}
+        name_fr: {type: string}
+        slug: {type: string}
+        description_ar: {type: [string, "null"]}
+        description_fr: {type: [string, "null"]}
+        price: {type: number, minimum: 0, multipleOf: 0.01}
+        old_price: {type: [number, "null"], description: Must be above price}
+        active: {type: boolean}
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [product_id, quantity]
+            properties: {product_id: {type: integer}, quantity: {type: integer, minimum: 1, maximum: 100}}
+    AdminCity:
+      type: object
+      required: [id, name_ar, name_fr, delivery_fee, delivery_cost, active]
+      properties:
+        id: {type: integer}
+        name_ar: {type: string}
+        name_fr: {type: string}
+        delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        delivery_cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        active: {type: boolean}
+    CityInput:
+      type: object
+      properties:
+        name_ar: {type: string}
+        name_fr: {type: string}
+        delivery_fee: {type: number, minimum: 0, multipleOf: 0.01}
+        delivery_cost: {type: number, minimum: 0, multipleOf: 0.01}
+        active: {type: boolean}
+    AdminAdSpend:
+      type: object
+      required: [id, date, platform, amount]
+      properties:
+        id: {type: integer}
+        date: {type: string, format: date}
+        platform: {type: string}
+        amount: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+    AdSpendInput:
+      type: object
+      properties:
+        date: {type: string, format: date}
+        platform: {type: string, maxLength: 50}
+        amount: {type: number, minimum: 0, multipleOf: 0.01}
+    AdminReview:
+      type: object
+      properties:
+        id: {type: integer}
+        customer_name: {type: string}
+        rating: {type: integer}
+        comment: {type: [string, "null"]}
+        approved: {type: boolean}
+        hidden_reason: {type: [string, "null"], enum: [spam, abuse, null]}
+        product: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
+        order_number: {type: string}
+        created_at: {type: string, format: date-time}
+    AdminOrder:
+      type: object
+      properties:
+        id: {type: integer}
+        number: {type: string}
+        customer_name: {type: string}
+        phone: {type: string}
+        city: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
+        address: {type: string}
+        subtotal: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        delivery_cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        total: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        status: {$ref: "#/components/schemas/OrderStatus"}
+        next_statuses: {type: array, items: {$ref: "#/components/schemas/OrderStatus"}}
+        city_editable: {type: boolean}
+        notes: {type: [string, "null"]}
+        stock_restored: {type: boolean}
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: {type: [integer, "null"]}
+              pack_id: {type: [integer, "null"]}
+              name: {type: string}
+              unit_price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+              unit_cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+              quantity: {type: integer}
+        status_history:
+          type: array
+          items:
+            type: object
+            properties:
+              status: {$ref: "#/components/schemas/OrderStatus"}
+              note: {type: [string, "null"]}
+              user: {type: [string, "null"]}
+              created_at: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+    Statistics:
+      type: object
+      required:
+        - from
+        - to
+        - orders_total
+        - orders_by_status
+        - confirmation_rate
+        - delivery_rate
+        - revenue
+        - product_cost
+        - delivery_cost
+        - ad_spend
+        - profit
+        - best_products
+        - best_cities
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        orders_total: {type: integer}
+        orders_by_status: {type: object, additionalProperties: {type: integer}}
+        confirmation_rate:
+          type: [number, "null"]
+          description: Orders that were confirmed, as a percentage of orders no longer new
+        delivery_rate:
+          type: [number, "null"]
+          description: "Delivered orders, as a percentage of shipped orders now delivered, refused or returned"
+        revenue:
+          type: string
+          pattern: "^-?\\d+\\.\\d{2}$"
+          examples: ["199.00"]
+          description: "Totals of delivered orders, delivery fee included"
+        product_cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        delivery_cost:
+          type: string
+          pattern: "^-?\\d+\\.\\d{2}$"
+          examples: ["199.00"]
+          description: Courier cost of finished orders that were shipped
+        ad_spend: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+        profit:
+          type: string
+          pattern: "^-?\\d+\\.\\d{2}$"
+          examples: ["199.00"]
+          description: revenue - product_cost - delivery_cost - ad_spend
+        best_products:
+          type: array
+          description: Up to five, by units delivered, including units sold in packs
+          items:
+            type: object
+            required: [id, name_ar, name_fr, units]
+            properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}, units: {type: integer}}
+        best_cities:
+          type: array
+          description: Up to five, by delivered revenue
+          items:
+            type: object
+            required: [id, name_ar, name_fr, orders, revenue]
+            properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}, orders: {type: integer}, revenue: {type: string}}

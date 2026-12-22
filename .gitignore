@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+/release/
+node_modules/
+vendor/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

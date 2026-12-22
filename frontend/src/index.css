@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/readex-pro/index.css';
+
+@theme {
+  --font-sans: 'Readex Pro Variable', system-ui, sans-serif;
+  /* Mint is too light for text on white: use it for surfaces and shapes only. */
+  --color-mint: #77e4c8;
+  --color-mint-soft: #e4f9f3;
+  --color-navy: #0b1f3a;
+  --color-navy-light: #1b3a63;
+  --color-ink: #3a4a60;
+  --color-line: #dbe3ea;
+  --color-field: #6b7b90;
+  --color-danger: #b42318;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    @apply bg-white font-sans leading-relaxed text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-semibold text-balance text-navy;
+  }
+
+  :focus-visible {
+    @apply outline-3 outline-offset-2 outline-navy;
+  }
+
+  .on-navy :focus-visible {
+    @apply outline-mint;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-center font-medium transition-colors;
+  }
+
+  .btn-primary {
+    @apply bg-navy text-white hover:bg-navy-light disabled:bg-field;
+  }
+
+  .btn-secondary {
+    @apply border-2 border-navy bg-white text-navy hover:bg-mint-soft disabled:border-field disabled:text-field;
+  }
+
+  .field {
+    @apply block min-h-12 w-full rounded-2xl border border-field bg-white px-4 py-3 text-navy placeholder:text-field aria-invalid:border-2 aria-invalid:border-danger;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-white;
+  }
+
+  .shell {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .link {
+    @apply font-medium text-navy underline decoration-mint decoration-2 underline-offset-4 hover:decoration-navy;
+  }
+}
