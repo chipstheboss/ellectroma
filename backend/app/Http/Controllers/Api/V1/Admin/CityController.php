@@ -9,6 +9,7 @@ use App\Models\City;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class CityController extends Controller
@@ -49,7 +50,7 @@ class CityController extends Controller
     {
         Gate::authorize('delete', $city);
 
-        $city->delete();
+        DB::transaction(fn () => $city->delete());
 
         return response()->noContent();
     }

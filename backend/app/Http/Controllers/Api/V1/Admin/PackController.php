@@ -13,6 +13,7 @@ use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class PackController extends Controller
@@ -59,7 +60,7 @@ class PackController extends Controller
     {
         Gate::authorize('delete', $pack);
 
-        $pack->delete();
+        DB::transaction(fn () => $pack->delete());
         $this->images->delete($pack->image);
 
         return response()->noContent();

@@ -44,9 +44,15 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - Pixels load only after consent, never in `/admin` or on review links, and never receive customer details. A new outside script also needs `SecurityHeaders`.
 - Read settings with `config()`, never `env()` outside `backend/config`: production caches them.
 - `php artisan store:check` lists what is unsafe or unfinished before launch. `scripts/package.ps1` builds the upload.
+- Docker: `compose.yaml` is development, with its own local database; `compose.prod.yaml` and `deploy.sh` are production. Never put `${...}` or Supabase values in `compose.yaml`, and never add seeding to production.
+- `DemoSeeder` runs at every local start and does nothing if data exists. It refuses any database other than Docker's `db`.
+- `IMAGE_DISK` chooses where photos go: `public` (local folder) or `supabase`. Read it through `config('filesystems.images')`.
+- In `backend/phpunit*.xml`, every `<env>` needs the same `<server>` line, or Docker's variables win over the test settings.
+- Image versions are pinned. Shell scripts need LF line endings (`.gitattributes`).
 - Use Tailwind's logical utilities (`ms-`, `pe-`, `text-start`), not left/right ones, so RTL works.
 
 ## Checks
 
+- With Docker: `docker compose up`, then the commands under "Quick start with Docker" in `README.md`
 - In `backend`: `php artisan test` and `vendor/bin/pint --test`
 - In `frontend`: `npm run lint` and `npm run build` (includes the type check)

@@ -17,7 +17,8 @@ abstract class TestCase extends BaseTestCase
 
         $isLocal = $connection['driver'] === 'sqlite'
             ? $connection['database'] === ':memory:'
-            : $connection['host'] === '127.0.0.1' && empty($connection['url']);
+            : empty($connection['url']) && ($connection['host'] === '127.0.0.1'
+                || ($connection['host'] === 'db' && $connection['database'] === 'ellectroma_test'));
 
         if (! $isLocal) {
             throw new RuntimeException('Tests stopped: the database is not local. Run "php artisan config:clear" and try again.');

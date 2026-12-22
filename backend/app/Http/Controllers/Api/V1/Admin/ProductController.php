@@ -13,6 +13,7 @@ use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ProductController extends Controller
@@ -63,7 +64,7 @@ class ProductController extends Controller
         Gate::authorize('delete', $product);
 
         $paths = $product->images()->pluck('path')->all();
-        $product->delete();
+        DB::transaction(fn () => $product->delete());
         $this->images->delete(...$paths);
 
         return response()->noContent();

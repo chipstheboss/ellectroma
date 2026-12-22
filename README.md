@@ -6,6 +6,38 @@ Cash-on-delivery store for Morocco. The React storefront calls a Laravel API, an
 - `backend`: Laravel 13 REST API under `/api/v1`
 - `CLAUDE.md`: project rules
 
+## Quick start with Docker
+
+The only thing to install is [Docker Desktop](https://www.docker.com/products/docker-desktop/). From the project folder:
+
+```bash
+docker compose up
+```
+
+The first start takes several minutes: it downloads the images and packages, prepares the database and adds demo products. When the log shows `[backend] Ready` and nginx has started, open:
+
+- Store: <http://localhost:8080>
+- Admin: <http://localhost:8080/admin>, email `admin@ellectroma.test`, password `local-demo-admin`
+
+This account exists only in the local database, and the store only opens on this computer. Docker never uses your Supabase database, whatever `backend/.env` contains.
+
+- **Stop:** `Ctrl+C`, or `docker compose down`. Orders, photos and products are kept, and the next start does not add the demo data again.
+- **Start again from zero:** `docker compose down --volumes` **deletes** the local orders, products and photos for good.
+- **After changing a file in `docker`:** `docker compose up --build`.
+- **Page titles for search engines, the sitemap and `robots.txt`** exist only in production, where Laravel sends the pages.
+
+Checks inside Docker, while the store is running:
+
+```bash
+docker compose exec backend php artisan test
+docker compose exec backend vendor/bin/phpunit -c phpunit.docker.xml   # also tests the PostgreSQL rules
+docker compose exec backend vendor/bin/pint --test
+docker compose exec frontend npm run lint
+docker compose exec frontend npm run build
+```
+
+Sections 1 to 4 below are for working without Docker. That way uses your real Supabase database.
+
 ## What you need
 
 - Node.js 22.12 or later
@@ -146,6 +178,9 @@ npm run build
 
 ## Common problems
 
+- **Docker: port 8080 is already in use:** stop the other program using it. The port is fixed because the API only accepts that address.
+- **Docker: `STOPPED: Laravel would connect to another database`:** the database settings in `compose.yaml` were changed. Put them back.
+- **Docker: changes appear slowly in the browser:** Windows folders are checked about once a second, and OneDrive slows this down.
 - **Composer says your PHP version does not satisfy the requirement:** run the PHP 8.4 command above in that window.
 - **The page says the server cannot be reached:** start the backend, and open the site at exactly `http://localhost:5173`. That address must match `FRONTEND_URL` in `backend/.env`.
 - **Port 5173 is already in use:** stop the other program using it. The port is fixed because the API only accepts that address.
@@ -158,6 +193,8 @@ npm run build
 ## Put the store online
 
 Laravel serves the store, the admin and the API from one address, such as `https://shop.example`. In the commands below, replace that address with yours.
+
+There are two ways. **With a server (VPS) and Docker**, follow "Put the store online with Docker" at the end. **With ordinary PHP hosting**, continue here.
 
 ### 1. Choose the hosting
 
@@ -239,3 +276,37 @@ Database backups do not contain the photos. Keep the originals.
 ### Updating the store later
 
 Build a new package, extract it over the old files (your `.env` is not in it), then run `php artisan down`, `php artisan migrate --force`, `php artisan optimize` and `php artisan up`.
+
+## Put the store online with Docker
+
+You need a Linux server (VPS) in Western Europe with Docker, at least 2 GB of memory, and ports 80 and 443 open. Ordinary PHP hosting cannot run this.
+
+1. Point the domain to the server: an `A` record for `@` and another for `www`, both with the server's IP address. Wait until they work, or the HTTPS certificate cannot be created.
+2. Copy the project to the server and create the settings file:
+
+```bash
+cp backend/.env.production.example backend/.env.production
+chmod 600 backend/.env.production
+echo "base64:$(openssl rand -base64 32)"      # paste the result in APP_KEY
+nano backend/.env.production                  # domain, email, database and storage values
+```
+
+3. Put it online. Use the same command for every update:
+
+```bash
+./deploy.sh
+```
+
+4. The first time, create your account:
+
+```bash
+docker compose --env-file backend/.env.production -f compose.prod.yaml exec app php artisan admin:create
+```
+
+`deploy.sh` builds the images, updates the database once, restarts, then checks the store. It stops at the first problem. If the build or the database update fails, the current version keeps running; if the new version does not start, it prints the command that brings back the previous one. That command does not undo database changes. The store is unavailable for a few seconds during a restart.
+
+- Keep the single quotes around the database password, and keep `DB_PORT=5432`: that is Supabase's session pooler.
+- Caddy creates and renews the HTTPS certificates by itself.
+- `docker compose --env-file backend/.env.production -f compose.prod.yaml logs -f` shows the logs.
+- Old images take space. `docker image prune -a` removes every image on the server that is not in use, including the previous versions.
+- Backups, pixels and search engines work as described above. After changing a setting, run `./deploy.sh` again.

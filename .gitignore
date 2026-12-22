@@ -3,6 +3,7 @@
 !.env.example
 !.env.production.example
 /release/
+/.deploy.lock
 node_modules/
 vendor/
 dist/

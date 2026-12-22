@@ -11,6 +11,7 @@ use App\Services\ImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class CategoryController extends Controller
@@ -55,7 +56,7 @@ class CategoryController extends Controller
     {
         Gate::authorize('delete', $category);
 
-        $category->delete();
+        DB::transaction(fn () => $category->delete());
         $this->images->delete($category->image);
 
         return response()->noContent();

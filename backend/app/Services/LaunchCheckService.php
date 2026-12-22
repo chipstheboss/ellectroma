@@ -26,7 +26,7 @@ class LaunchCheckService
             ['Settings are cached', app()->configurationIsCached(), 'Run php artisan optimize.'],
             ['The React app is built', PageService::isBuilt(), 'Run npm run build in frontend, then upload backend/public/build.'],
             ['Images can be resized', function_exists('imagewebp'), 'Turn on the PHP extension gd with WebP.'],
-            ['Photo storage is set up', $this->hasStorage(), 'Fill in every SUPABASE_STORAGE_ value.'],
+            ['Photo storage is set up', $this->hasStorage(), 'Set IMAGE_DISK=supabase and fill in every SUPABASE_STORAGE_ value.'],
         ];
 
         return array_map(
@@ -39,7 +39,7 @@ class LaunchCheckService
     {
         $disk = config('filesystems.disks.supabase');
 
-        return collect(['key', 'secret', 'region', 'bucket', 'url', 'endpoint'])->every(fn ($name) => (bool) $disk[$name]);
+        return config('filesystems.images') === 'supabase' && collect(['key', 'secret', 'region', 'bucket', 'url', 'endpoint'])->every(fn ($name) => (bool) $disk[$name]);
     }
 
     /** @return list<array{string, bool, string}> */

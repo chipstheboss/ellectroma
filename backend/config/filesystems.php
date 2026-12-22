@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Where product photos go: "supabase", or "public" for a folder on this computer.
+    'images' => env('IMAGE_DISK', 'supabase'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -43,7 +46,7 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
-            'throw' => false,
+            'throw' => true,
             'report' => false,
         ],
 

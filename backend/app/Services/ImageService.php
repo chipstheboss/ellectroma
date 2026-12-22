@@ -12,7 +12,8 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * Stores images in Supabase Storage. Browsers never receive the storage keys.
+ * Stores images in Supabase Storage, or in a local folder during development
+ * (IMAGE_DISK). Browsers never receive the storage keys.
  *
  * Every upload is redrawn, which removes hidden data such as the place a photo
  * was taken, and saved three times: "x.webp" for the page, "x-480.webp" for
@@ -50,7 +51,7 @@ class ImageService
      */
     public function store(UploadedFile $file, string $folder, callable $save): mixed
     {
-        abort_unless((bool) config('filesystems.disks.supabase.key'), 503, __('api.storage_missing'));
+        abort_if(config('filesystems.images') === 'supabase' && ! config('filesystems.disks.supabase.key'), 503, __('api.storage_missing'));
 
         // The name is random: nothing from the visitor's file name is kept.
         $path = $folder.'/'.Str::random(40).'.webp';
@@ -129,6 +130,6 @@ class ImageService
     private static function disk(): FilesystemAdapter
     {
         /** @var FilesystemAdapter */
-        return Storage::disk('supabase');
+        return Storage::disk(config('filesystems.images'));
     }
 }
