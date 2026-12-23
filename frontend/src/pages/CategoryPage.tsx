@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { categoriesQuery, productsQuery } from '../api/queries'
-import { ProductGrid } from '../components/Cards'
-import { LoadError, NotFound, Notice, PageMeta, Skeleton } from '../components/ui'
+import { GridSkeleton, ProductGrid } from '../components/Cards'
+import { LoadError, NotFound, Notice, PageMeta } from '../components/ui'
 import { fill, useLocale } from '../i18n'
 
 const filterNames = ['q', 'min_price', 'max_price', 'in_stock'] as const
@@ -64,26 +64,27 @@ export function CategoryPage() {
   const label = 'mb-1.5 block text-sm font-medium text-navy'
 
   return (
-    <div className="shell py-8">
+    <div className="shell pt-6 lg:pt-8">
       <PageMeta title={title} noindex={active > 0} />
       <h1 className="min-h-10 text-section sm:text-section-lg">{title}</h1>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr] lg:items-start">
+      <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-[16rem_1fr] lg:items-start lg:gap-6">
         <details
-          className="card p-4 lg:sticky lg:top-24"
+          className="group card px-4 lg:sticky lg:top-36"
           open={active > 0 || window.matchMedia('(min-width: 64rem)').matches}
         >
-          <summary className="min-h-8 font-medium text-navy">
+          <summary className="flex min-h-13 list-none items-center gap-2 font-medium text-navy [&::-webkit-details-marker]:hidden">
             {t.filters}
             {active > 0 && (
-              <span className="ms-2 rounded-full bg-mint px-2 text-sm">{active}</span>
+              <span className="rounded-full bg-mint px-2 text-sm">{active}</span>
             )}
+            <Chevron className="ms-auto transition-transform group-open:rotate-180" />
           </summary>
           {/* The key resets the fields when the address changes. */}
           <form
             key={JSON.stringify(filters)}
             onSubmit={applyFilters}
-            className="mt-4 flex flex-col gap-4"
+            className="flex flex-col gap-4 pt-1 pb-4"
           >
             <div>
               <label className={label} htmlFor="q">
@@ -148,28 +149,30 @@ export function CategoryPage() {
               <label htmlFor="sort" className="text-navy">
                 {t.sort}
               </label>
-              <select
-                id="sort"
-                value={sort}
-                onChange={(event) => update({ sort: event.target.value })}
-                className="field w-auto py-2"
-              >
-                <option value="newest">{t.sortNewest}</option>
-                <option value="price_asc">{t.sortPriceAsc}</option>
-                <option value="price_desc">{t.sortPriceDesc}</option>
-                <option value="name">{t.sortName}</option>
-              </select>
+              <span className="relative">
+                <select
+                  id="sort"
+                  value={sort}
+                  onChange={(event) => update({ sort: event.target.value })}
+                  className="field w-auto appearance-none py-2 pe-10"
+                >
+                  <option value="newest">{t.sortNewest}</option>
+                  <option value="price_asc">{t.sortPriceAsc}</option>
+                  <option value="price_desc">{t.sortPriceDesc}</option>
+                  <option value="name">{t.sortName}</option>
+                </select>
+                <Chevron className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2" />
+              </span>
             </div>
           </div>
 
           {products.isPending ? (
-            <div className="grid grid-cols-2 gap-shelf lg:grid-cols-3">
-              <Skeleton count={6} />
-            </div>
+            <GridSkeleton count={6} space="aside" />
           ) : products.isError ? (
             <LoadError onRetry={() => void products.refetch()} />
           ) : products.data.data.length === 0 ? (
             <Notice
+              icon="search"
               title={active > 0 ? t.noResults : t.emptyCategory}
               text={active > 0 ? t.noResultsText : undefined}
             >
@@ -184,7 +187,7 @@ export function CategoryPage() {
               aria-busy={products.isPlaceholderData}
               className={products.isPlaceholderData ? 'opacity-60' : undefined}
             >
-              <ProductGrid level="h2" products={products.data.data} />
+              <ProductGrid space="aside" level="h2" products={products.data.data} />
             </div>
           )}
 
@@ -215,5 +218,19 @@ export function CategoryPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+function Chevron({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      className={`size-5 shrink-0 fill-none stroke-navy ${className}`}
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d="m5 8 5 5 5-5" />
+    </svg>
   )
 }

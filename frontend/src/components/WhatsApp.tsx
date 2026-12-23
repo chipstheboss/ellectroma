@@ -7,8 +7,10 @@ export function WhatsAppLink({
   message,
   className,
   iconOnly,
+  label,
 }: {
   message?: string
+  label?: string
   className: string
   iconOnly?: boolean
 }) {
@@ -27,7 +29,7 @@ export function WhatsAppLink({
         <path d="M9 10h7M9 13.500h4" />
       </svg>
       <span className={iconOnly ? 'sr-only' : undefined}>
-        {iconOnly ? t.whatsappHelp : t.whatsapp}
+        {iconOnly ? t.whatsappHelp : (label ?? t.whatsapp)}
       </span>
     </>
   )

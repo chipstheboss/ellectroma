@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { cart } from '../cart/cart'
 import { useCartLines } from '../cart/useCartLines'
+import { Picture } from '../components/Art'
 import { LoadError, Notice, PageMeta, Quantity, Skeleton } from '../components/ui'
 import { cents, fill, useLocale } from '../i18n'
 
@@ -13,11 +14,11 @@ export function CartPage() {
   )
 
   return (
-    <div className="shell max-w-3xl py-8">
+    <div className="shell max-w-3xl pt-6 lg:pt-8">
       <PageMeta title={t.cart} noindex />
       <h1 className="mb-6 text-section sm:text-section-lg">{t.cart}</h1>
       {rows.length === 0 ? (
-        <Notice title={t.cartEmpty} text={t.cartEmptyText}>
+        <Notice icon="empty" title={t.cartEmpty} text={t.cartEmptyText}>
           <Link className="btn btn-primary" to={to('/products')}>
             {t.browse}
           </Link>
@@ -33,8 +34,15 @@ export function CartPage() {
           <ul className="flex flex-col gap-4">
             {rows.map(({ item, line, gone, inStock }) => (
               <li key={`${item.kind}-${item.slug}`} className="card p-4 sm:p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
+                <div className="flex items-start gap-4">
+                  {line && (
+                    <Picture
+                      className="aspect-square w-20 shrink-0 rounded-control bg-image"
+                      src={line.photo}
+                      kind={line.art}
+                    />
+                  )}
+                  <div className="min-w-0 grow">
                     {line && (
                       <>
                         <Link

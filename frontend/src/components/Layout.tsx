@@ -68,13 +68,7 @@ export function Layout({ locale }: { locale: Locale }) {
       >
         <Outlet />
       </main>
-      <Footer />
-      <WhatsAppLink
-        iconOnly
-        className={`fixed end-4 z-30 size-14 place-items-center rounded-full bg-mint text-navy shadow-lift hover:bg-mint-strong ${
-          hasOrderBar ? 'bottom-6 hidden lg:grid' : 'bottom-6 grid'
-        }`}
-      />
+      <Footer hasOrderBar={hasOrderBar} />
       <ConsentBanner aboveOrderBar={hasOrderBar} />
       {/* Every full page load has the key "default", so tell them apart by address. */}
       <ScrollRestoration
@@ -177,6 +171,8 @@ function Header() {
         >
           <SearchIcon />
         </button>
+        {/* In the bar that stays on screen, so it is always there and never covers anything. */}
+        <WhatsAppLink iconOnly className="btn-icon" />
         <Link
           to={to('/cart')}
           aria-label={fill(t.cartCount, { n: count })}
@@ -208,7 +204,7 @@ function Header() {
           aria-controls="menu"
           aria-label={t.menu}
           onClick={() => setOpen(open === 'menu' ? null : 'menu')}
-          className="btn-icon -me-2"
+          className="btn-icon -me-2 lg:hidden"
         >
           <svg
             viewBox="0 0 24 24"
@@ -225,12 +221,26 @@ function Header() {
         id="menu"
         aria-label={t.mainNav}
         hidden={open !== 'menu'}
-        className="absolute inset-x-0 top-full border-y border-line bg-white shadow-lift"
+        className="absolute inset-x-0 top-full border-y border-line bg-white shadow-lift lg:hidden"
       >
         <div className="shell py-3">
-          <NavList links={links} className="flex flex-col lg:flex-row lg:flex-wrap" />
+          <NavList links={links} />
           {languageLink('flex sm:hidden')}
         </div>
+      </nav>
+      <nav aria-label={t.mainNav} className="hidden lg:block">
+        <ul className="shell flex flex-wrap gap-x-8">
+          {links.map((link) => (
+            <li key={link.to}>
+              <NavLink
+                to={link.to}
+                className="flex min-h-11 items-center border-b-3 border-transparent text-sm font-medium text-navy hover:border-line aria-[current=page]:border-mint-strong"
+              >
+                {link.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
       </nav>
     </header>
   )
@@ -251,15 +261,9 @@ function SearchIcon() {
   )
 }
 
-function NavList({
-  links,
-  className,
-}: {
-  links: { to: string; label: string }[]
-  className: string
-}) {
+function NavList({ links }: { links: { to: string; label: string }[] }) {
   return (
-    <ul className={className}>
+    <ul className="flex flex-col">
       {links.map((link) => (
         <li key={link.to}>
           <NavLink
@@ -274,30 +278,52 @@ function NavList({
   )
 }
 
-function Footer() {
-  const { t, to } = useLocale()
-  const pages = ['contact', 'delivery', 'returns', 'privacy', 'terms'] as const
+function Footer({ hasOrderBar }: { hasOrderBar: boolean }) {
+  const { t, to, locale } = useLocale()
+  const { data: categories = [] } = useQuery(categoriesQuery(locale))
+  const columns = [
+    {
+      title: t.shop,
+      links: [
+        ...categories.map(({ slug, name }) => ({ to: to(`/category/${slug}`), label: name })),
+        { to: to('/products'), label: t.allProducts },
+      ],
+    },
+    {
+      title: t.help,
+      links: (['contact', 'delivery', 'returns', 'privacy', 'terms'] as const).map((page) => ({
+        to: to(`/${page}`),
+        label: t[page],
+      })),
+    },
+  ]
   return (
-    <footer className="on-navy mt-section bg-navy pt-12 pb-28 text-white lg:mt-section-lg">
-      <div className="shell grid gap-8 sm:grid-cols-2">
-        <div>
+    <footer
+      // Leaves room for the order bar at the bottom of phones.
+      className={`on-navy mt-section bg-navy pt-12 text-white lg:mt-section-lg lg:pb-12 ${hasOrderBar ? 'pb-28' : 'pb-10'}`}
+    >
+      <div className="shell grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-[2fr_1fr_1fr]">
+        <div className="col-span-2 md:col-span-1">
           <p className="text-xl font-bold">{t.siteName}</p>
           <p className="mt-2 max-w-xs text-white/85">{t.tagline}</p>
         </div>
-        <nav aria-label={t.help}>
-          <ul className="grid grid-cols-2 gap-x-4">
-            {pages.map((page) => (
-              <li key={page}>
-                <Link
-                  to={to(`/${page}`)}
-                  className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
-                >
-                  {t[page]}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {columns.map(({ title, links }) => (
+          <nav key={title} aria-label={title}>
+            <h2 className="text-base text-white">{title}</h2>
+            <ul className="mt-1">
+              {links.map((link) => (
+                <li key={link.to}>
+                  <Link
+                    to={link.to}
+                    className="inline-flex min-h-11 items-center text-white/85 underline-offset-4 hover:text-white hover:underline"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
     </footer>
   )

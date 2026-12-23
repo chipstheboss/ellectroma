@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { isNotFound } from '../api/client'
 import { packQuery } from '../api/queries'
-import { Picture } from '../components/Art'
 import { Benefits, Details, DetailsBlock } from '../components/Details'
+import { Gallery } from '../components/Gallery'
 import { OrderPanel } from '../components/OrderPanel'
-import { LoadError, NotFound, PageMeta, Price, Skeleton, Text } from '../components/ui'
+import { LoadError, NotFound, PageMeta, Price, Skeleton, Stock, Text } from '../components/ui'
 import { TO_FILL } from '../config/business'
 import { useLocale } from '../i18n'
 import { useViewContent } from '../useViewContent'
@@ -18,8 +18,8 @@ export function PackPage() {
 
   if (isPending) {
     return (
-      <div className="shell grid gap-6 py-6 lg:grid-cols-2">
-        <Skeleton count={2} className="h-96" />
+      <div className="shell grid gap-6 pt-4 lg:grid-cols-2 lg:pt-8">
+        <Skeleton count={2} className="aspect-square" />
       </div>
     )
   }
@@ -29,24 +29,22 @@ export function PackPage() {
   return (
     <div
       key={pack.slug}
-      className="shell grid gap-x-10 gap-y-8 py-6 lg:py-10 lg:grid-cols-gallery lg:grid-rows-gallery"
+      className="shell grid gap-x-10 gap-y-5 pt-4 lg:gap-y-8 lg:pt-8 lg:grid-cols-gallery lg:grid-rows-gallery"
     >
       <PageMeta title={pack.name} description={pack.description ?? undefined} />
-      <div>
-        <Picture
-          eager
-          src={pack.image}
-          small={pack.small_image}
-          sizes="(min-width: 1280px) 650px, (min-width: 1024px) 50vw, calc(100vw - 32px)"
-          alt={pack.name}
-          kind="pack"
-        />
-        {!pack.image && <p className="mt-2 text-center text-sm">{t.noPhoto}</p>}
-      </div>
+      <Gallery
+        kind="pack"
+        photos={
+          pack.image
+            ? [{ url: pack.image, small_url: pack.small_image ?? pack.image, alt: pack.name }]
+            : []
+        }
+      />
       <div className="flex flex-col gap-5 lg:row-span-2">
         <div>
           <h1 className="text-section sm:text-section-lg">{pack.name}</h1>
-          <Price className="mt-2 text-3xl" amount={pack.price} old={pack.old_price} />
+          <Price className="mt-1 text-3xl" amount={pack.price} old={pack.old_price} />
+          <Stock className="mt-2" inStock={pack.in_stock} />
         </div>
         <Benefits items={[t.benefitCod, t.benefitFee]} />
         <OrderPanel item={{ ...pack, kind: 'pack' }} inStock={pack.in_stock} />

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { readLastOrder } from '../cart/lastOrder'
-import { Notice, PageMeta } from '../components/ui'
+import { Notice, NoticeIcon, PageMeta } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { useLocale } from '../i18n'
 import { usePurchase } from '../pixels'
@@ -15,7 +15,7 @@ export function ThankYouPage() {
     return (
       <div className="shell">
         <PageMeta title={t.noOrder} noindex />
-        <Notice level="h1" title={t.noOrder} text={t.noOrderText}>
+        <Notice icon="empty" level="h1" title={t.noOrder} text={t.noOrderText}>
           <Link className="btn btn-primary" to={to('/contact')}>
             {t.contact}
           </Link>
@@ -27,7 +27,8 @@ export function ThankYouPage() {
   return (
     <div className="shell max-w-2xl py-10">
       <PageMeta title={t.thanksTitle} noindex />
-      <h1 className="text-section sm:text-section-lg">{t.thanksTitle}</h1>
+      <NoticeIcon name="success" />
+      <h1 className="mt-4 text-section sm:text-section-lg">{t.thanksTitle}</h1>
       <p className="mt-3 text-lg">{t.thanksText}</p>
       <div className="mt-6 rounded-card bg-mint p-6 text-navy">
         <p>{t.orderNumber}</p>

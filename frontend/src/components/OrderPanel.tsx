@@ -14,7 +14,7 @@ export function OrderPanel({
   item: Omit<Line, 'quantity'>
   inStock: boolean
 }) {
-  const { t, to } = useLocale()
+  const { t, to, price } = useLocale()
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
   const [formVisible, setFormVisible] = useState(false)
@@ -25,8 +25,10 @@ export function OrderPanel({
 
   useEffect(() => {
     if (!panel.current) return
-    const observer = new IntersectionObserver(([entry]) =>
-      setFormVisible(entry.isIntersecting),
+    // The bar stays until the form fills the upper half of the screen: a glimpse is not enough.
+    const observer = new IntersectionObserver(
+      ([entry]) => setFormVisible(entry.isIntersecting),
+      { rootMargin: '0px 0px -50% 0px' },
     )
     observer.observe(panel.current)
     return () => observer.disconnect()
@@ -76,6 +78,11 @@ export function OrderPanel({
               </>
             )}
           </p>
+          <WhatsAppLink
+            message={message}
+            label={t.askProduct}
+            className="mx-auto mt-1 flex min-h-11 w-fit items-center gap-2 font-medium text-navy hover:underline"
+          />
         </>
       ) : (
         <>
@@ -87,19 +94,14 @@ export function OrderPanel({
         </>
       )}
       {inStock && !formVisible && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-3 border-t border-line bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-          <button
-            type="button"
-            className="btn btn-primary grow text-lg"
-            onClick={goToForm}
-          >
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-line bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="min-w-0">
+            <p className="truncate text-sm">{item.name}</p>
+            <p className="text-lg leading-tight font-bold text-navy">{price(item.price)}</p>
+          </div>
+          <button type="button" className="btn btn-primary ms-auto shrink-0" onClick={goToForm}>
             {t.orderNow}
           </button>
-          <WhatsAppLink
-            iconOnly
-            message={message}
-            className="grid size-12 shrink-0 place-items-center rounded-control border border-navy bg-white text-navy"
-          />
         </div>
       )}
     </section>

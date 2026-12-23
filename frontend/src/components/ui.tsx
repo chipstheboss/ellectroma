@@ -149,6 +149,20 @@ export function Quantity({
   )
 }
 
+/** Real availability from the database, never a number or a countdown. */
+export function Stock({ inStock, className = '' }: { inStock: boolean; className?: string }) {
+  const { t } = useLocale()
+  return (
+    <p className={`flex items-center gap-2 text-sm font-medium text-navy ${className}`}>
+      <span
+        aria-hidden="true"
+        className={`size-2.5 shrink-0 rounded-full ${inStock ? 'bg-mint-strong' : 'border-2 border-field'}`}
+      />
+      {inStock ? t.inStock : t.outOfStock}
+    </p>
+  )
+}
+
 /** Grey blocks while content loads. */
 export function Skeleton({
   count = 1,
@@ -174,19 +188,44 @@ export function Skeleton({
   )
 }
 
+const noticeIcons = {
+  empty: 'M5 8h14l-1 12H6ZM9 10V7a3 3 0 0 1 6 0v3',
+  search: 'M11 17.500a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM16 16l4.500 4.500',
+  error: 'M12 7v6M12 16.500v.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z',
+  success: 'm5 12.500 4.500 4.500L19 7.500',
+}
+
+export function NoticeIcon({ name }: { name: keyof typeof noticeIcons }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`size-14 rounded-full fill-none stroke-navy p-3.5 ${name === 'success' ? 'bg-mint' : 'bg-mint-soft'}`}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={noticeIcons[name]} />
+    </svg>
+  )
+}
+
 export function Notice({
   title,
   text,
   children,
+  icon,
   level: Heading = 'h2',
 }: {
   title: string
   text?: string
+  icon?: keyof typeof noticeIcons
   children?: ReactNode
   level?: 'h1' | 'h2'
 }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-3 py-12 text-center">
+      {icon && <NoticeIcon name={icon} />}
       <Heading className="text-xl">{title}</Heading>
       {text && <p>{text}</p>}
       {children}
@@ -198,7 +237,7 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = useLocale()
   return (
     <div role="alert">
-      <Notice title={t.errorTitle} text={t.errorText}>
+      <Notice icon="error" title={t.errorTitle} text={t.errorText}>
         <button type="button" className="btn btn-secondary" onClick={onRetry}>
           {t.retry}
         </button>
@@ -212,7 +251,7 @@ export function NotFound() {
   return (
     <div className="shell">
       <PageMeta title={t.notFoundTitle} noindex />
-      <Notice level="h1" title={t.notFoundTitle} text={t.notFoundText}>
+      <Notice icon="search" level="h1" title={t.notFoundTitle} text={t.notFoundText}>
         <Link className="btn btn-primary" to={to()}>
           {t.backHome}
         </Link>
@@ -225,17 +264,18 @@ export function Section({
   title,
   action,
   children,
-  className = '',
+  aside,
 }: {
   title: string
   action?: ReactNode
   children: ReactNode
-  className?: string
+  /** Puts the title beside the content on large screens. */
+  aside?: boolean
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className={`mt-section lg:mt-section-lg ${className}`}>
-      <div className="shell">
+    <section aria-labelledby={id} className="mt-section lg:mt-section-lg">
+      <div className={`shell ${aside ? 'lg:grid lg:grid-cols-[1fr_2fr] lg:gap-10' : ''}`}>
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id={id} className="text-section lg:text-section-lg">
             {title}

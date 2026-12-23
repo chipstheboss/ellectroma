@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query'
 import { isNotFound } from '../api/client'
-import { packQuery, productQuery } from '../api/queries'
+import { packQuery, productQuery, type Pack, type ProductDetail } from '../api/queries'
 import { useLocale } from '../i18n'
 import { useCart } from './cart'
 
@@ -12,6 +12,9 @@ export interface Line {
   name: string
   price: string
   quantity: number
+  photo?: string | null
+  /** Drawing shown without a photo. */
+  art?: string
 }
 
 /** The cart joined with current names, prices and availability. */
@@ -34,7 +37,8 @@ export function useCartLines() {
   const rows = items.map((item, index) => {
     const { data, error } = results[index]
     const found = data as
-      | { id: number; name: string; price: string; in_stock: boolean }
+      | Pick<ProductDetail, 'id' | 'name' | 'price' | 'in_stock' | 'images' | 'category'>
+      | Pack
       | undefined
     return {
       item,
@@ -45,6 +49,8 @@ export function useCartLines() {
         id: found.id,
         name: found.name,
         price: found.price,
+        photo: 'images' in found ? found.images[0]?.small_url : found.small_image,
+        art: 'category' in found ? found.category.slug : 'pack',
       },
     }
   })

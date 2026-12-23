@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { categoriesQuery, packsQuery, productsQuery } from '../api/queries'
 import { Picture } from '../components/Art'
-import { PackCard, PackFeature, ProductCard, TallCard } from '../components/Cards'
+import { GridSkeleton, PackCard, ProductCard, ProductGrid } from '../components/Cards'
 import { ProductShelf } from '../components/ProductShelf'
-import { LoadError, PageMeta, Section, Skeleton, Text } from '../components/ui'
+import { LoadError, PageMeta, Price, Section, Skeleton, Text } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { business } from '../config/business'
 import { useLocale } from '../i18n'
@@ -19,8 +19,7 @@ export function HomePage() {
 
   // Called best sellers only when there are real sales behind it.
   const hasSales = Boolean(sold.data?.data.length)
-  const list = hasSales ? sold : newest
-  const products = list.data?.data ?? []
+  const products = (hasSales ? sold : newest).data?.data ?? []
   const news = newest.data?.data ?? []
   // Keep the same choice as PageService.php, which preloads this photo.
   const hero = products.find((product) => product.in_stock) ?? products[0]
@@ -34,33 +33,44 @@ export function HomePage() {
   return (
     <>
       <PageMeta />
-      <section className="shell grid items-center gap-8 pt-8 md:grid-cols-2 lg:gap-10 lg:pt-12">
-        <div className="flex flex-col items-start gap-5">
-          <h1 className="text-hero lg:text-hero-lg">{t.heroTitle}</h1>
-          <p className="max-w-prose text-lg lg:text-xl">{t.heroText}</p>
-          <Link
-            className="btn btn-primary min-h-14 px-10 text-lg"
-            to={to(hero ? `/product/${hero.slug}` : '/products')}
-          >
-            {t.orderNow}
-          </Link>
-        </div>
-        {isLoading ? (
-          <div>
-            <Skeleton className="aspect-square" />
+      <section className="shell pt-4 lg:pt-8">
+        <div className="on-navy grid grid-cols-[1fr_44%] items-end overflow-hidden rounded-card bg-navy text-white md:grid-cols-[1fr_auto]">
+          <div className="col-span-2 p-5 pb-4 md:col-span-1 md:p-8 md:pb-0 lg:px-14">
+            <h1 className="text-hero text-white md:text-hero-md lg:text-hero-lg">{t.heroTitle}</h1>
+            <p className="mt-2 max-w-prose text-white/85 lg:mt-4 lg:text-lg">{t.heroText}</p>
           </div>
-        ) : (
-          hero && (
-            <Picture
-              eager
-              src={hero.images[0]?.url}
-              small={hero.images[0]?.small_url}
-              sizes="(min-width: 1280px) 596px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 32px)"
-              alt={hero.images[0]?.alt}
-              kind={hero.category.slug}
-            />
-          )
-        )}
+          <div className="flex flex-col items-start gap-3 self-center p-5 pt-0 md:self-start md:p-8 md:pt-6 lg:px-14">
+            {hero && (
+              <div>
+                <p className="font-medium lg:text-lg">{hero.name}</p>
+                <Price className="text-2xl lg:text-3xl" amount={hero.price} old={hero.old_price} />
+              </div>
+            )}
+            <Link
+              className="btn btn-primary px-5 lg:min-h-14 lg:px-10 lg:text-lg"
+              to={to(hero ? `/product/${hero.slug}` : '/products')}
+            >
+              {hero ? t.orderNow : t.browse}
+            </Link>
+          </div>
+          <div className="self-end overflow-hidden rounded-ss-card md:col-start-2 md:row-span-2 md:row-start-1 md:min-h-hero md:w-hero md:self-stretch md:rounded-none lg:min-h-hero-lg lg:w-hero-lg">
+            {isLoading ? (
+              <Skeleton className="aspect-square md:aspect-auto md:h-full" />
+            ) : (
+              hero && (
+                <Picture
+                  eager
+                  className="aspect-square bg-image md:aspect-auto md:h-full"
+                  src={hero.images[0]?.url}
+                  small={hero.images[0]?.small_url}
+                  sizes="(min-width: 1024px) 480px, (min-width: 768px) 352px, 44vw"
+                  alt={hero.images[0]?.alt}
+                  kind={hero.category.slug}
+                />
+              )
+            )}
+          </div>
+        </div>
       </section>
 
       {categories.isError ? (
@@ -71,9 +81,10 @@ export function HomePage() {
             <Link
               key={category.slug}
               to={to(`/category/${category.slug}`)}
-              className="card card-lift flex h-full flex-col gap-3 p-3 text-center font-medium text-navy sm:p-4"
+              className="card card-lift flex h-full flex-col overflow-hidden text-center font-medium text-navy lg:flex-row lg:items-center lg:text-start"
             >
               <Picture
+                className="aspect-square bg-image lg:w-28 lg:shrink-0"
                 src={
                   category.image ??
                   news.find((item) => item.category.slug === category.slug && item.images[0])
@@ -81,7 +92,7 @@ export function HomePage() {
                 }
                 kind={category.slug}
               />
-              <span className="my-auto">{category.name}</span>
+              <span className="my-auto px-2 py-3 lg:px-4">{category.name}</span>
             </Link>
           ))}
         </ProductShelf>
@@ -91,11 +102,9 @@ export function HomePage() {
         <LoadError onRetry={() => void newest.refetch()} />
       ) : (
         (newest.isPending || news.length > 0) && (
-          <ProductShelf title={t.newProducts} size="tall" action={seeAll} loading={newest.isPending}>
-            {news.map((product, index) => (
-              <TallCard key={product.id} product={product} index={index} />
-            ))}
-          </ProductShelf>
+          <Section title={t.newProducts} action={seeAll}>
+            {newest.isPending ? <GridSkeleton count={8} /> : <ProductGrid products={news} />}
+          </Section>
         )
       )}
 
@@ -103,37 +112,33 @@ export function HomePage() {
         <LoadError onRetry={() => void packs.refetch()} />
       ) : (
         packs.data?.length !== 0 && (
-          <ProductShelf title={t.packs} text={t.packsText} wideFirst loading={packs.isPending}>
-            {packs.data?.map((pack, index) =>
-              index === 0 ? (
-                <PackFeature key={pack.id} pack={pack} />
+          <Section title={t.packs}>
+            <ul className="grid gap-shelf lg:grid-cols-2">
+              {packs.isPending ? (
+                <Skeleton count={2} className="h-72" />
               ) : (
-                <PackCard key={pack.id} pack={pack} />
-              ),
-            )}
-          </ProductShelf>
+                packs.data?.map((pack) => (
+                  <li key={pack.id}>
+                    <PackCard pack={pack} />
+                  </li>
+                ))
+              )}
+            </ul>
+          </Section>
         )
       )}
 
-      {/* When the newest products stand in for it, the row above already reports the error. */}
-      {(isLoading || products.length > 0) && (
-        <ProductShelf
-          title={hasSales ? t.bestSellers : t.ourProducts}
-          action={seeAll}
-          loading={isLoading}
-        >
+      {hasSales && (
+        <ProductShelf title={t.bestSellers} action={seeAll}>
           {products.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              label={hasSales ? t.bestSeller : undefined}
-            />
+            <ProductCard key={product.id} product={product} label={t.bestSeller} />
           ))}
         </ProductShelf>
       )}
 
       <Section title={t.whyTitle}>
-        <ul className="grid gap-shelf sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+        {/* Three reasons, or four once the WhatsApp number is known: no card is ever left alone. */}
+        <ul className={`grid gap-3 sm:gap-shelf ${business.whatsapp ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3'}`}>
           <Reason
             title={t.whyCodTitle}
             text={t.whyCodText}
@@ -169,7 +174,7 @@ export function HomePage() {
         </ul>
       </Section>
 
-      <Section title={t.faqTitle}>
+      <Section title={t.faqTitle} aside>
         <div className="card divide-y divide-line px-5 sm:px-8">
           {t.faq.map(({ q, a }) => (
             <details key={q} className="group">
@@ -208,20 +213,22 @@ function Reason({
   children?: ReactNode
 }) {
   return (
-    <li className="card p-6">
+    <li className="card flex gap-4 p-5 md:flex-col">
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="size-12 rounded-control bg-mint fill-none stroke-navy p-3"
+        className="size-12 shrink-0 rounded-control bg-mint fill-none stroke-navy p-3"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
         <path d={icon} />
       </svg>
-      <h3 className="mt-5 text-lg">{title}</h3>
-      <p className="mt-1">{text}</p>
-      {children}
+      <div>
+        <h3 className="text-lg">{title}</h3>
+        <p className="mt-1">{text}</p>
+        {children}
+      </div>
     </li>
   )
 }

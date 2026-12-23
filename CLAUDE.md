@@ -50,7 +50,9 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - In `backend/phpunit*.xml`, every `<env>` needs the same `<server>` line, or Docker's variables win over the test settings.
 - Image versions are pinned. Shell scripts need LF line endings (`.gitattributes`).
 - Store colors, radius, shadows, type sizes and spacing are theme values in `frontend/src/index.css`: use them, never hard-coded values. The admin keeps its own look in `frontend/src/admin/theme.css`; check it after changing a shared class.
-- Scrolling rows of cards use `ProductShelf`.
+- Scrolling rows of cards use `ProductShelf`; grids use `ProductGrid`. Every card shows its photo on `bg-image`, square.
+- Show availability with `Stock` (in stock or not), never the number of items left.
+- Nothing floats over the page except the order bar on phones and the consent question. WhatsApp is in the header.
 - Use Tailwind's logical utilities (`ms-`, `pe-`, `text-start`), not left/right ones, so RTL works.
 
 ## Checks

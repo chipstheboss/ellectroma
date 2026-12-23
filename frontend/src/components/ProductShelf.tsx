@@ -4,9 +4,8 @@ import { Skeleton } from './ui'
 
 /** Card widths leave part of the next card visible, so people know there is more. */
 const widths = {
-  category: 'w-2/5 sm:w-1/4 lg:min-w-44 lg:w-auto lg:flex-1',
-  product: 'w-3/4 sm:w-72',
-  tall: 'w-4/5 sm:w-80',
+  category: 'w-2/5 sm:w-auto sm:min-w-32 sm:flex-1',
+  product: 'w-3/5 sm:w-72',
 }
 
 /**
@@ -18,7 +17,6 @@ export function ProductShelf({
   text,
   action,
   size = 'product',
-  wideFirst,
   loading,
   children,
 }: {
@@ -26,8 +24,6 @@ export function ProductShelf({
   text?: string
   action?: ReactNode
   size?: keyof typeof widths
-  /** Makes the first card a wide feature card. */
-  wideFirst?: boolean
   loading?: boolean
   children?: ReactNode
 }) {
@@ -110,19 +106,13 @@ export function ProductShelf({
       </div>
       {loading ? (
         <div className="shell flex gap-shelf overflow-hidden">
-          <Skeleton count={4} className={`h-96 shrink-0 ${widths[size]}`} />
+          <Skeleton count={4} className={`shrink-0 ${size === 'category' ? 'aspect-4/5' : 'aspect-3/5'} ${widths[size]}`} />
         </div>
       ) : (
         <ul ref={list} className="shelf">
-          {Children.map(children, (child, index) => (
+          {Children.map(children, (child) => (
             <li
-              className={`shrink-0 snap-start ${
-                wideFirst && index === 0
-                  ? count > 1
-                    ? 'w-11/12 sm:w-2/3 lg:w-3/5'
-                    : 'w-full'
-                  : widths[size]
-              }`}
+              className={`shrink-0 snap-start ${widths[size]}`}
             >
               {child}
             </li>

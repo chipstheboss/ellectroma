@@ -34,17 +34,22 @@
   --spacing-gutter: 1rem;
   --spacing-gutter-lg: 1.5rem;
   --spacing-shelf: 1.25rem;
-  --spacing-section: 4.5rem;
-  --spacing-section-lg: 7rem;
+  --spacing-section: 3.5rem;
+  --spacing-section-lg: 5.5rem;
+  /* Side of the square photo in the home page banner. */
+  --spacing-hero: 22rem;
+  --spacing-hero-lg: 30rem;
 
   /* Product and pack pages: the photo is a little wider than the order form. */
   --grid-template-columns-gallery: 1.2fr 1fr;
   --grid-template-rows-gallery: auto 1fr;
 
-  --text-hero: 2.5rem;
+  --text-hero: 1.875rem;
   --text-hero--line-height: 1.2;
-  --text-hero-lg: 4.5rem;
-  --text-hero-lg--line-height: 1.12;
+  --text-hero-md: 2.375rem;
+  --text-hero-md--line-height: 1.2;
+  --text-hero-lg: 3.5rem;
+  --text-hero-lg--line-height: 1.15;
   --text-section: 1.625rem;
   --text-section--line-height: 1.3;
   --text-section-lg: 2.125rem;
@@ -55,6 +60,13 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+  }
+
+  /* The header has a second row on large screens. */
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-top: 8rem;
+    }
   }
 
   body {

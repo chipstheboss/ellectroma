@@ -167,38 +167,41 @@ export function OrderForm({
       noValidate
       onSubmit={submit}
       onFocus={() => setStarted(true)}
-      className="flex flex-col gap-4">
-      <div>
-        {label('name', t.name)}
-        <input
-          {...field('name')}
-          autoComplete="name"
-          maxLength={100}
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value)
-            edit('name')
-          }}
-        />
-        {hint('name')}
-      </div>
-      <div>
-        {label('phone', t.phone)}
-        <input
-          {...field('phone')}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          dir="ltr"
-          maxLength={25}
-          className="field rtl:text-right"
-          value={phone}
-          onChange={(event) => {
-            setPhone(event.target.value)
-            edit('phone')
-          }}
-        />
-        {hint('phone', t.phoneHint)}
+      className="flex flex-col gap-4"
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          {label('name', t.name)}
+          <input
+            {...field('name')}
+            autoComplete="name"
+            maxLength={100}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+              edit('name')
+            }}
+          />
+          {hint('name')}
+        </div>
+        <div>
+          {label('phone', t.phone)}
+          <input
+            {...field('phone')}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+            maxLength={25}
+            className="field rtl:text-right"
+            value={phone}
+            onChange={(event) => {
+              setPhone(event.target.value)
+              edit('phone')
+            }}
+          />
+          {hint('phone', t.phoneHint)}
+        </div>
       </div>
       <CityField
         value={city}

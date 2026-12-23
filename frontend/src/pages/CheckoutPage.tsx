@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { cart } from '../cart/cart'
 import { useCartLines } from '../cart/useCartLines'
+import { Picture } from '../components/Art'
 import { OrderForm } from '../components/OrderForm'
 import { LoadError, Notice, PageMeta, Skeleton } from '../components/ui'
 import { cents, useLocale } from '../i18n'
@@ -18,13 +19,13 @@ export function CheckoutPage() {
   )
 
   return (
-    <div className="shell max-w-5xl py-8">
+    <div className="shell max-w-5xl pt-6 lg:pt-8">
       <PageMeta title={t.checkout} noindex />
       <h1 className="mb-6 text-section sm:text-section-lg">{t.checkout}</h1>
       {ordered ? (
         <Skeleton className="h-96" />
       ) : rows.length === 0 ? (
-        <Notice title={t.cartEmpty} text={t.cartEmptyText}>
+        <Notice icon="empty" title={t.cartEmpty} text={t.cartEmptyText}>
           <Link className="btn btn-primary" to={to('/products')}>
             {t.browse}
           </Link>
@@ -48,9 +49,14 @@ export function CheckoutPage() {
               {lines.map((line) => (
                 <li
                   key={`${line.kind}-${line.slug}`}
-                  className="flex justify-between gap-4"
+                  className="flex items-center gap-3"
                 >
-                  <span>
+                  <Picture
+                    className="aspect-square w-14 shrink-0 rounded-control bg-image"
+                    src={line.photo}
+                    kind={line.art}
+                  />
+                  <span className="grow">
                     {line.name} <bdi dir="ltr">×{line.quantity}</bdi>
                   </span>
                   <span className="shrink-0 text-navy">

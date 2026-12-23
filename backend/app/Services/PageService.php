@@ -119,7 +119,7 @@ class PageService
         return [
             'file' => 'HomePage',
             'image' => $hero['images'][0] ?? null,
-            'image_sizes' => '(min-width: 1280px) 596px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 32px)',
+            'image_sizes' => '(min-width: 1024px) 480px, (min-width: 768px) 352px, 44vw',
             'data' => [
                 [['/products', ['sort' => 'best_selling', 'per_page' => 4]], $sold],
                 [['/products', ['per_page' => 8]], $newest],
