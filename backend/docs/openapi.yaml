@@ -1021,6 +1021,20 @@ paths:
         "422": {$ref: "#/components/responses/Invalid"}
         "429": {$ref: "#/components/responses/TooMany"}
       parameters: [{$ref: "#/components/parameters/Xsrf"}]
+    delete:
+      tags: [Admin]
+      operationId: adminDeleteOrder
+      summary: Delete an order
+      description: Products of an order that has not shipped go back into stock. An order with reviews cannot be deleted (409).
+      responses:
+        "204": {description: Deleted}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
   "/admin/orders/{order}/status":
     parameters: [{name: order, in: path, required: true, schema: {type: integer}}]
     post:

@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import {
-  categoriesQuery,
-  packsQuery,
-  productsQuery,
-  reviewsQuery,
-} from '../api/queries'
-import { Art, Picture } from '../components/Art'
-import { PackCard, ProductGrid, ReviewCard } from '../components/Cards'
-import { LoadError, PageMeta, Price, Section, Skeleton, Text } from '../components/ui'
+import { categoriesQuery, packsQuery, productsQuery } from '../api/queries'
+import { Picture } from '../components/Art'
+import { PackCard, PackFeature, ProductCard, TallCard } from '../components/Cards'
+import { ProductShelf } from '../components/ProductShelf'
+import { LoadError, PageMeta, Section, Skeleton, Text } from '../components/ui'
+import { WhatsAppLink } from '../components/WhatsApp'
+import { business } from '../config/business'
 import { useLocale } from '../i18n'
 
 export function HomePage() {
@@ -17,173 +16,161 @@ export function HomePage() {
   const newest = useQuery(productsQuery({ per_page: 8 }, locale))
   const categories = useQuery(categoriesQuery(locale))
   const packs = useQuery(packsQuery(locale))
-  const reviews = useQuery(reviewsQuery({ per_page: 6 }, locale))
 
   // Called best sellers only when there are real sales behind it.
   const hasSales = Boolean(sold.data?.data.length)
   const list = hasSales ? sold : newest
   const products = list.data?.data ?? []
+  const news = newest.data?.data ?? []
+  // Keep the same choice as PageService.php, which preloads this photo.
   const hero = products.find((product) => product.in_stock) ?? products[0]
   const isLoading = sold.isPending || (!hasSales && newest.isPending)
+  const seeAll = (
+    <Link className="link inline-flex min-h-11 items-center" to={to('/products')}>
+      {t.seeAll}
+    </Link>
+  )
 
   return (
     <>
       <PageMeta />
-      <section className="pt-4 sm:pt-6">
-        <div className="shell">
-          <div className="grid items-center gap-6 rounded-[2rem] bg-mint-soft p-5 sm:p-10 lg:grid-cols-2">
-            <div className="flex flex-col items-start gap-4">
-              <h1 className="text-3xl leading-tight sm:text-5xl sm:leading-tight">
-                {t.heroTitle}
-              </h1>
-              <p className="max-w-prose text-lg">{t.heroText}</p>
-              <Link className="btn btn-primary" to={to('/products')}>
-                {t.browse}
-              </Link>
-            </div>
-            {isLoading ? (
-              <div>
-                <Skeleton className="h-80 !bg-white" />
-              </div>
-            ) : (
-              hero && (
-                <div className="card mx-auto w-full max-w-sm p-4">
-                  <Picture
-                    eager
-                    src={hero.images[0]?.url}
-                    small={hero.images[0]?.small_url}
-                    sizes="(min-width: 448px) 352px, calc(100vw - 104px)"
-                    kind={hero.category.slug}
-                  />
-                  <p className="mt-4 text-sm">{t.heroProduct}</p>
-                  <h2 className="text-xl">{hero.name}</h2>
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                    <Price className="text-2xl" amount={hero.price} old={hero.old_price} />
-                    <Link
-                      className="btn btn-secondary"
-                      to={to(`/product/${hero.slug}`)}
-                    >
-                      {t.viewProduct}
-                    </Link>
-                  </div>
-                </div>
-              )
-            )}
-          </div>
+      <section className="shell grid items-center gap-8 pt-8 md:grid-cols-2 lg:gap-10 lg:pt-12">
+        <div className="flex flex-col items-start gap-5">
+          <h1 className="text-hero lg:text-hero-lg">{t.heroTitle}</h1>
+          <p className="max-w-prose text-lg lg:text-xl">{t.heroText}</p>
+          <Link
+            className="btn btn-primary min-h-14 px-10 text-lg"
+            to={to(hero ? `/product/${hero.slug}` : '/products')}
+          >
+            {t.orderNow}
+          </Link>
         </div>
+        {isLoading ? (
+          <div>
+            <Skeleton className="aspect-square" />
+          </div>
+        ) : (
+          hero && (
+            <Picture
+              eager
+              src={hero.images[0]?.url}
+              small={hero.images[0]?.small_url}
+              sizes="(min-width: 1280px) 596px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 32px)"
+              alt={hero.images[0]?.alt}
+              kind={hero.category.slug}
+            />
+          )
+        )}
       </section>
 
-      <Section title={t.categories}>
-        {categories.isError ? (
-          <LoadError onRetry={() => void categories.refetch()} />
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            {categories.isPending ? (
-              <Skeleton count={4} className="h-44" />
-            ) : (
-              categories.data.map((category) => (
-                <li key={category.slug}>
-                  <Link
-                    to={to(`/category/${category.slug}`)}
-                    className="card flex h-full flex-col items-center gap-3 p-5 text-center font-medium text-navy transition-colors hover:bg-mint-soft"
-                  >
-                    {category.image ? (
-                      <img
-                        src={category.image}
-                        alt=""
-                        loading="lazy"
-                        width={96}
-                        height={96}
-                        className="size-24 rounded-2xl object-cover"
-                      />
-                    ) : (
-                      <Art kind={category.slug} className="size-24" />
-                    )}
-                    {category.name}
-                  </Link>
-                </li>
-              ))
-            )}
-          </ul>
-        )}
-      </Section>
-
-      <Section
-        title={hasSales ? t.bestSellers : t.ourProducts}
-        action={
-          <Link className="link" to={to('/products')}>
-            {t.seeAll}
-          </Link>
-        }
-      >
-        {isLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-            <Skeleton count={4} />
-          </div>
-        ) : list.isError ? (
-          <LoadError onRetry={() => void list.refetch()} />
-        ) : (
-          <ProductGrid products={products} />
-        )}
-      </Section>
-
-      {packs.data?.length !== 0 && (
-        <Section title={t.packs} className="bg-mint-soft">
-          <p className="-mt-4 mb-6">{t.packsText}</p>
-          {packs.isError ? (
-            <LoadError onRetry={() => void packs.refetch()} />
-          ) : (
-            <ul className="grid gap-4 lg:grid-cols-2">
-              {packs.isPending ? (
-                <Skeleton count={2} className="h-64 !bg-white" />
-              ) : (
-                packs.data.map((pack) => (
-                  <li key={pack.id}>
-                    <PackCard pack={pack} />
-                  </li>
-                ))
-              )}
-            </ul>
-          )}
-        </Section>
-      )}
-
-      <Section title={t.howTitle}>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {[
-            [t.how1Title, t.how1Text],
-            [t.how2Title, t.how2Text],
-            [t.how3Title, t.how3Text],
-          ].map(([title, text], index) => (
-            <li key={title} className="card p-6">
-              <span
-                aria-hidden="true"
-                className="grid size-11 place-items-center rounded-full bg-mint text-lg font-semibold text-navy"
-              >
-                {index + 1}
-              </span>
-              <h3 className="mt-4 text-lg">{title}</h3>
-              <p className="mt-1">{text}</p>
-            </li>
+      {categories.isError ? (
+        <LoadError onRetry={() => void categories.refetch()} />
+      ) : (
+        <ProductShelf title={t.categories} size="category" loading={categories.isPending}>
+          {categories.data?.map((category) => (
+            <Link
+              key={category.slug}
+              to={to(`/category/${category.slug}`)}
+              className="card card-lift flex h-full flex-col gap-3 p-3 text-center font-medium text-navy sm:p-4"
+            >
+              <Picture
+                src={
+                  category.image ??
+                  news.find((item) => item.category.slug === category.slug && item.images[0])
+                    ?.images[0].small_url
+                }
+                kind={category.slug}
+              />
+              <span className="my-auto">{category.name}</span>
+            </Link>
           ))}
-        </ol>
-      </Section>
-
-      {Boolean(reviews.data?.data.length) && (
-        <Section title={t.reviewsTitle}>
-          <p className="-mt-4 mb-6">{t.reviewsNote}</p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {reviews.data?.data.map((review, index) => (
-              <li key={index}>
-                <ReviewCard review={review} showProduct />
-              </li>
-            ))}
-          </ul>
-        </Section>
+        </ProductShelf>
       )}
+
+      {newest.isError ? (
+        <LoadError onRetry={() => void newest.refetch()} />
+      ) : (
+        (newest.isPending || news.length > 0) && (
+          <ProductShelf title={t.newProducts} size="tall" action={seeAll} loading={newest.isPending}>
+            {news.map((product, index) => (
+              <TallCard key={product.id} product={product} index={index} />
+            ))}
+          </ProductShelf>
+        )
+      )}
+
+      {packs.isError ? (
+        <LoadError onRetry={() => void packs.refetch()} />
+      ) : (
+        packs.data?.length !== 0 && (
+          <ProductShelf title={t.packs} text={t.packsText} wideFirst loading={packs.isPending}>
+            {packs.data?.map((pack, index) =>
+              index === 0 ? (
+                <PackFeature key={pack.id} pack={pack} />
+              ) : (
+                <PackCard key={pack.id} pack={pack} />
+              ),
+            )}
+          </ProductShelf>
+        )
+      )}
+
+      {/* When the newest products stand in for it, the row above already reports the error. */}
+      {(isLoading || products.length > 0) && (
+        <ProductShelf
+          title={hasSales ? t.bestSellers : t.ourProducts}
+          action={seeAll}
+          loading={isLoading}
+        >
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              label={hasSales ? t.bestSeller : undefined}
+            />
+          ))}
+        </ProductShelf>
+      )}
+
+      <Section title={t.whyTitle}>
+        <ul className="grid gap-shelf sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+          <Reason
+            title={t.whyCodTitle}
+            text={t.whyCodText}
+            icon="M3 7h18v10H3ZM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM6 10v4M18 10v4"
+          />
+          <Reason
+            title={t.whyDeliveryTitle}
+            text={t.whyDeliveryText}
+            icon="M2 6h12v10H2ZM14 10h4l4 3v3h-8M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"
+          >
+            <Link className="link inline-flex min-h-11 items-center" to={to('/delivery')}>
+              {t.deliveryCities}
+            </Link>
+          </Reason>
+          <Reason
+            title={t.returns}
+            text={t.whyReturnsText}
+            icon="M4 9h11a5 5 0 0 1 0 10H8M8 5 4 9l4 4"
+          >
+            <Link className="link inline-flex min-h-11 items-center" to={to('/returns')}>
+              {t.whyReturnsLink}
+            </Link>
+          </Reason>
+          {business.whatsapp && (
+            <Reason
+              title={t.whatsapp}
+              text={t.whyWhatsappText}
+              icon="M21 11.500a8.500 8.500 0 0 1-12.500 7.500L3 21l2-5.500a8.500 8.500 0 1 1 16-4Z"
+            >
+              <WhatsAppLink className="link inline-flex min-h-11 items-center gap-2" />
+            </Reason>
+          )}
+        </ul>
+      </Section>
 
       <Section title={t.faqTitle}>
-        <div className="max-w-3xl divide-y divide-line border-y border-line">
+        <div className="card divide-y divide-line px-5 sm:px-8">
           {t.faq.map(({ q, a }) => (
             <details key={q} className="group">
               <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-3 text-lg font-medium text-navy [&::-webkit-details-marker]:hidden">
@@ -206,5 +193,35 @@ export function HomePage() {
         </div>
       </Section>
     </>
+  )
+}
+
+function Reason({
+  title,
+  text,
+  icon,
+  children,
+}: {
+  title: string
+  text: string
+  icon: string
+  children?: ReactNode
+}) {
+  return (
+    <li className="card p-6">
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="size-12 rounded-control bg-mint fill-none stroke-navy p-3"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d={icon} />
+      </svg>
+      <h3 className="mt-5 text-lg">{title}</h3>
+      <p className="mt-1">{text}</p>
+      {children}
+    </li>
   )
 }

@@ -119,12 +119,11 @@ class PageService
         return [
             'file' => 'HomePage',
             'image' => $hero['images'][0] ?? null,
-            'image_sizes' => '(min-width: 448px) 352px, calc(100vw - 104px)',
+            'image_sizes' => '(min-width: 1280px) 596px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 32px)',
             'data' => [
                 [['/products', ['sort' => 'best_selling', 'per_page' => 4]], $sold],
                 [['/products', ['per_page' => 8]], $newest],
                 [['/packs'], $this->store->packs()['data']],
-                [['/reviews', ['per_page' => 6]], $this->store->reviews(['per_page' => 6])],
             ],
         ];
     }
@@ -162,7 +161,7 @@ class PageService
             'description' => $this->describe($product),
             'file' => 'ProductPage',
             'image' => $product['images'][0] ?? null,
-            'image_sizes' => '(min-width: 1024px) 548px, calc(100vw - 32px)',
+            'image_sizes' => '(min-width: 1280px) 650px, (min-width: 1024px) 50vw, calc(100vw - 32px)',
             'schema' => $product,
             'data' => [
                 [["/products/{$slug}"], $product],
@@ -182,7 +181,7 @@ class PageService
             'description' => $this->describe($pack),
             'file' => 'PackPage',
             'image' => $pack['image'] ? ['url' => $pack['image'], 'small_url' => $pack['small_image']] : null,
-            'image_sizes' => '(min-width: 1024px) 548px, calc(100vw - 32px)',
+            'image_sizes' => '(min-width: 1280px) 650px, (min-width: 1024px) 50vw, calc(100vw - 32px)',
             'schema' => [...$pack, 'images' => $pack['image'] ? [['url' => $pack['image']]] : []],
             'data' => [[["/packs/{$slug}"], $pack]],
         ];
@@ -307,7 +306,7 @@ class PageService
     {
         $files = array_filter(
             array_column($this->manifest(), 'file'),
-            fn ($file) => preg_match($locale === 'ar' ? '/readex-pro-arabic-wght/' : '/readex-pro-latin-wght/', $file),
+            fn ($file) => preg_match($locale === 'ar' ? '/plex-sans-arabic-arabic-(400|700)-normal.*woff2$/' : '/plex-sans-arabic-latin-(400|700)-normal.*woff2$/', $file),
         );
 
         return array_map(

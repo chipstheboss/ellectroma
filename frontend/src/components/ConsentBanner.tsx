@@ -11,7 +11,7 @@ export function ConsentBanner({ aboveOrderBar }: { aboveOrderBar: boolean }) {
   return (
     <section
       aria-label={t.consentTitle}
-      className={`fixed inset-x-3 z-40 mx-auto max-w-xl rounded-3xl border-2 border-navy bg-white p-4 text-sm shadow-lg ${
+      className={`fixed inset-x-3 z-40 mx-auto max-w-xl rounded-card bg-white p-4 text-sm shadow-lift ${
         aboveOrderBar ? 'bottom-24 lg:bottom-3' : 'bottom-3'
       }`}
     >

@@ -78,7 +78,7 @@ export function ReviewPage() {
               {[1, 2, 3, 4, 5].map((n) => (
                 <label
                   key={n}
-                  className="grid size-12 cursor-pointer place-items-center rounded-2xl border border-field text-navy has-checked:border-navy has-checked:bg-navy has-checked:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy"
+                  className="grid size-12 cursor-pointer place-items-center rounded-control border border-field text-navy has-checked:border-navy has-checked:bg-navy has-checked:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy"
                 >
                   <input
                     type="radio"
@@ -123,7 +123,7 @@ export function ReviewPage() {
   return (
     <div className="shell max-w-2xl py-8">
       <PageMeta title={t.reviewTitle} noindex />
-      <h1 className="mb-4 text-3xl">{t.reviewTitle}</h1>
+      <h1 className="mb-4 text-section sm:text-section-lg">{t.reviewTitle}</h1>
       {content()}
     </div>
   )

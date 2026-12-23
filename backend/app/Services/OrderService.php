@@ -96,6 +96,29 @@ class OrderService
     }
 
     /**
+     * Delete an order and everything attached to it.
+     *
+     * Products that never left the store go back into stock. An order with reviews is kept,
+     * because reviews are never deleted.
+     */
+    public function delete(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($order->reviews()->exists()) {
+                abort(409, __('api.order_has_reviews'));
+            }
+
+            if ($order->status->isBeforeShipping() && $order->stock_restored_at === null) {
+                $this->restoreStock($order);
+            }
+
+            $order->delete();
+        }, 3);
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @param  array<int, int>  $productQuantities
      * @param  array<int, int>  $packQuantities

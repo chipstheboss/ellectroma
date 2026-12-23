@@ -20,7 +20,7 @@ export function CheckoutPage() {
   return (
     <div className="shell max-w-5xl py-8">
       <PageMeta title={t.checkout} noindex />
-      <h1 className="mb-6 text-3xl">{t.checkout}</h1>
+      <h1 className="mb-6 text-section sm:text-section-lg">{t.checkout}</h1>
       {ordered ? (
         <Skeleton className="h-96" />
       ) : rows.length === 0 ? (
@@ -39,7 +39,7 @@ export function CheckoutPage() {
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
           <section
             aria-labelledby="summary"
-            className="rounded-3xl bg-mint-soft p-5 lg:order-2"
+            className="card p-5 sm:p-6 lg:order-2"
           >
             <h2 id="summary" className="mb-3 text-xl">
               {t.yourOrder}

@@ -7,6 +7,7 @@ use App\Models\City;
 use App\Models\Order;
 use App\Models\Pack;
 use App\Models\Product;
+use App\Models\Review;
 use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -70,6 +71,44 @@ class OrderStatusTest extends TestCase
         $this->assertSame(7, $this->product->fresh()->stock);
         $this->move('returned');
         $this->assertSame(10, $this->product->fresh()->stock);
+    }
+
+    public function test_deleting_an_order_before_shipping_restores_stock(): void
+    {
+        $this->move('confirmed');
+        $this->deleteJson("/api/v1/admin/orders/{$this->order->id}")->assertNoContent();
+
+        $this->assertModelMissing($this->order);
+        $this->assertDatabaseCount('order_items', 0);
+        $this->assertDatabaseCount('order_stock_lines', 0);
+        $this->assertSame(10, $this->product->fresh()->stock);
+    }
+
+    public function test_deleting_a_shipped_order_leaves_stock_unchanged(): void
+    {
+        $this->move('confirmed');
+        $this->move('shipped');
+        $this->deleteJson("/api/v1/admin/orders/{$this->order->id}")->assertNoContent();
+        $this->assertSame(7, $this->product->fresh()->stock);
+    }
+
+    public function test_deleting_a_refused_order_does_not_restore_stock_twice(): void
+    {
+        $this->move('refused');
+        $this->deleteJson("/api/v1/admin/orders/{$this->order->id}")->assertNoContent();
+        $this->assertSame(10, $this->product->fresh()->stock);
+    }
+
+    public function test_an_order_with_reviews_cannot_be_deleted(): void
+    {
+        foreach (['confirmed', 'shipped', 'delivered'] as $status) {
+            $this->move($status);
+        }
+        Review::factory()->for($this->order)->create();
+
+        $this->deleteJson("/api/v1/admin/orders/{$this->order->id}")->assertConflict();
+        $this->assertModelExists($this->order);
+        $this->assertDatabaseCount('reviews', 1);
     }
 
     public function test_impossible_changes_are_refused(): void

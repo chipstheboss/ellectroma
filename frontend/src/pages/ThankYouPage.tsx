@@ -27,11 +27,11 @@ export function ThankYouPage() {
   return (
     <div className="shell max-w-2xl py-10">
       <PageMeta title={t.thanksTitle} noindex />
-      <h1 className="text-3xl">{t.thanksTitle}</h1>
+      <h1 className="text-section sm:text-section-lg">{t.thanksTitle}</h1>
       <p className="mt-3 text-lg">{t.thanksText}</p>
-      <div className="mt-6 rounded-3xl bg-mint p-6 text-navy">
+      <div className="mt-6 rounded-card bg-mint p-6 text-navy">
         <p>{t.orderNumber}</p>
-        <p dir="ltr" className="text-2xl font-semibold select-all rtl:text-right">
+        <p dir="ltr" className="text-2xl font-bold select-all rtl:text-right">
           {order.number}
         </p>
       </div>
@@ -49,8 +49,8 @@ export function ThankYouPage() {
         <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2">
           <dt>{t.deliveryFee}</dt>
           <dd className="text-end text-navy">{price(order.delivery_fee)}</dd>
-          <dt className="text-lg font-semibold text-navy">{t.payOnDelivery}</dt>
-          <dd className="text-end text-lg font-semibold text-navy">
+          <dt className="text-lg font-bold text-navy">{t.payOnDelivery}</dt>
+          <dd className="text-end text-lg font-bold text-navy">
             {price(order.total)}
           </dd>
         </dl>

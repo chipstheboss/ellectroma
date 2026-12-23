@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigationType } from 'react-router'
 import { cart } from '../cart/cart'
 import type { Line } from '../cart/useCartLines'
 import { fill, useLocale } from '../i18n'
@@ -19,6 +19,8 @@ export function OrderPanel({
   const [added, setAdded] = useState(false)
   const [formVisible, setFormVisible] = useState(false)
   const panel = useRef<HTMLElement>(null)
+  const { hash } = useLocation()
+  const navigation = useNavigationType()
   const message = fill(t.whatsappProduct, { name: item.name })
 
   useEffect(() => {
@@ -30,6 +32,12 @@ export function OrderPanel({
     return () => observer.disconnect()
   }, [])
 
+  // Order buttons on cards link to #order, which only exists once the item has loaded.
+  // Going back restores the old position instead.
+  useEffect(() => {
+    if (hash === '#order' && navigation !== 'POP') panel.current?.scrollIntoView()
+  }, [hash, navigation])
+
   const goToForm = () => {
     panel.current?.scrollIntoView()
     panel.current?.querySelector('input')?.focus({ preventScroll: true })
@@ -38,8 +46,9 @@ export function OrderPanel({
   return (
     <section
       ref={panel}
+      id="order"
       aria-labelledby="order-title"
-      className="card scroll-mt-20 border-2 border-navy p-4 sm:p-6"
+      className="card p-4 sm:p-6"
     >
       {inStock ? (
         <>
@@ -89,7 +98,7 @@ export function OrderPanel({
           <WhatsAppLink
             iconOnly
             message={message}
-            className="grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-navy bg-mint text-navy"
+            className="grid size-12 shrink-0 place-items-center rounded-control border border-navy bg-white text-navy"
           />
         </div>
       )}

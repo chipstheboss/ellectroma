@@ -11,10 +11,4 @@ class OrderPolicy extends AdminPolicy
     {
         return false;
     }
-
-    /** Orders are the store's records, so they are never deleted. */
-    public function delete(User $user): bool
-    {
-        return false;
-    }
 }

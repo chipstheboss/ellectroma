@@ -59,7 +59,7 @@ Route::prefix('admin')->middleware(EnsureFrontendRequestsAreStateful::class)->gr
         Route::apiResource('reviews', Admin\ReviewController::class)->only(['index', 'show', 'update']);
 
         Route::get('/orders/export', [Admin\OrderController::class, 'export']);
-        Route::apiResource('orders', Admin\OrderController::class)->only(['index', 'show', 'update']);
+        Route::apiResource('orders', Admin\OrderController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::post('/orders/{order}/status', [Admin\OrderController::class, 'changeStatus']);
         Route::post('/orders/{order}/review-link', [Admin\OrderController::class, 'reviewLink']);
     });

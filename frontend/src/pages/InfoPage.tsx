@@ -18,7 +18,7 @@ export function InfoPage({ name }: { name: InfoPageName }) {
   return (
     <div className="shell max-w-3xl py-8">
       <PageMeta title={t[name]} description={intro} />
-      <h1 className="text-3xl">{t[name]}</h1>
+      <h1 className="text-section sm:text-section-lg">{t[name]}</h1>
       <p className="mt-3 mb-4 text-lg">{intro}</p>
       {name === 'contact' && <ContactLinks />}
       {name === 'privacy' && <ConsentChoice />}

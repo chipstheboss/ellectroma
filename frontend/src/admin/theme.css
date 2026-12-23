@@ -1,0 +1,53 @@
+/*
+ * The admin's own look. The store and the admin share a few components, so
+ * these values replace the store's while AdminApp has "admin" on <html>.
+ */
+@reference '../index.css';
+@import '@fontsource-variable/readex-pro/index.css';
+
+@layer theme {
+  :root.admin {
+    --font-sans: 'Readex Pro Variable', system-ui, sans-serif;
+    --color-navy: #0b1f3a;
+    --color-navy-light: #1b3a63;
+    --color-ink: #3a4a60;
+    --color-mint-soft: #e4f9f3;
+    --color-line: #dbe3ea;
+    --color-field: #6b7b90;
+    --color-image: #e4f9f3;
+    --color-drawing: #77e4c8;
+    --default-transition-duration: 150ms;
+  }
+}
+
+@layer base {
+  .admin body {
+    @apply bg-white;
+  }
+
+  .admin :is(h1, h2, h3) {
+    @apply font-semibold;
+  }
+}
+
+@layer components {
+  .admin .btn {
+    @apply font-medium;
+  }
+
+  .admin .btn-primary {
+    @apply bg-navy text-white hover:bg-navy-light disabled:bg-field disabled:text-white;
+  }
+
+  .admin .btn-secondary {
+    @apply border-2 border-navy disabled:border-field disabled:text-field;
+  }
+
+  .admin .field {
+    @apply placeholder:text-field;
+  }
+
+  .admin .card {
+    @apply border border-line shadow-none;
+  }
+}

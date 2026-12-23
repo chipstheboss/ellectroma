@@ -244,7 +244,7 @@ export function OrderForm({
       )}
       <dl
         aria-live="polite"
-        className="grid grid-cols-[1fr_auto] gap-y-2 rounded-2xl bg-mint-soft p-4"
+        className="grid grid-cols-[1fr_auto] gap-y-2 rounded-control bg-mint-soft p-4"
       >
         <dt>{t.subtotal}</dt>
         <dd className="text-end text-navy">{price({ cents: subtotal })}</dd>
@@ -252,15 +252,15 @@ export function OrderForm({
         <dd className="text-end text-navy">
           {city ? price(city.delivery_fee) : t.deliveryPick}
         </dd>
-        <dt className="text-lg font-semibold text-navy">{t.total}</dt>
-        <dd className="text-end text-lg font-semibold text-navy">
+        <dt className="text-lg font-bold text-navy">{t.total}</dt>
+        <dd className="text-end text-lg font-bold text-navy">
           {price({ cents: total })}
           {!city && <span className="text-sm font-normal"> {t.plusDelivery}</span>}
         </dd>
       </dl>
       <div role="alert">
         {formError && (
-          <p className="rounded-2xl border border-danger p-3 font-medium text-danger">
+          <p className="rounded-control border border-danger p-3 font-medium text-danger">
             {formError}
           </p>
         )}
@@ -268,7 +268,7 @@ export function OrderForm({
       <button
         type="submit"
         aria-disabled={order.isPending}
-        className="btn btn-primary min-h-14 w-full text-lg"
+        className="btn btn-primary min-h-14 w-full px-2 sm:text-lg"
       >
         {order.isPending ? (
           t.sending

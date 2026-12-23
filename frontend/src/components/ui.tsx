@@ -61,9 +61,9 @@ export function Price({
   const { t, price } = useLocale()
   return (
     <p className={`flex flex-wrap items-baseline gap-x-2 ${className}`}>
-      <span className="font-semibold text-navy">{price(amount)}</span>
+      <span className="font-bold text-navy in-[.on-navy]:text-white">{price(amount)}</span>
       {old && (
-        <span className="text-[0.75em]">
+        <span className="text-sm in-[.on-navy]:text-white/85">
           <span className="sr-only">{t.oldPrice}: </span>
           <s>{price(old)}</s>
         </span>
@@ -119,7 +119,7 @@ export function Quantity({
         {t.quantity}
         {label && `: ${label}`}
       </span>
-      <div className="flex items-center overflow-hidden rounded-2xl border border-field">
+      <div className="flex items-center overflow-hidden rounded-control border border-field">
         <button
           type="button"
           className={button}
@@ -167,7 +167,7 @@ export function Skeleton({
         <div
           key={index}
           aria-hidden="true"
-          className={`animate-pulse rounded-3xl bg-mint-soft ${className}`}
+          className={`animate-pulse rounded-card bg-image ${className}`}
         />
       ))}
     </>
@@ -234,10 +234,10 @@ export function Section({
 }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className={`py-10 sm:py-14 ${className}`}>
+    <section aria-labelledby={id} className={`mt-section lg:mt-section-lg ${className}`}>
       <div className="shell">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id={id} className="text-2xl sm:text-3xl">
+          <h2 id={id} className="text-section lg:text-section-lg">
             {title}
           </h2>
           {action}

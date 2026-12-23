@@ -9,7 +9,13 @@ const docker = process.env.DOCKER_DEV === '1'
 export default defineConfig(({ command }) => ({
   // Laravel serves the built files from backend/public/build.
   base: command === 'build' ? '/build/' : '/',
-  build: { outDir: '../backend/public/build', emptyOutDir: true, manifest: true },
+  build: {
+    outDir: '../backend/public/build',
+    emptyOutDir: true,
+    manifest: true,
+    // Our security policy refuses fonts written inside the CSS.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   plugins: [react(), tailwindcss()],
   // The API only accepts this exact address, so fail instead of changing port.
   server: {

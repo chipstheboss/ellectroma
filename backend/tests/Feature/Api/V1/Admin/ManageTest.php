@@ -108,7 +108,6 @@ class ManageTest extends TestCase
         $this->postJson("/api/v1/admin/orders/{$order->id}/review-link")->assertConflict();
         $order->update(['status' => OrderStatus::Delivered]);
         $this->postJson("/api/v1/admin/orders/{$order->id}/review-link")->assertCreated();
-        $this->deleteJson("/api/v1/admin/orders/{$order->id}")->assertMethodNotAllowed();
     }
 
     public function test_reviews_can_be_approved_but_not_written_or_edited(): void

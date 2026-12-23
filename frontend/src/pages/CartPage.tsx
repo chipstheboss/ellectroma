@@ -15,7 +15,7 @@ export function CartPage() {
   return (
     <div className="shell max-w-3xl py-8">
       <PageMeta title={t.cart} noindex />
-      <h1 className="mb-6 text-3xl">{t.cart}</h1>
+      <h1 className="mb-6 text-section sm:text-section-lg">{t.cart}</h1>
       {rows.length === 0 ? (
         <Notice title={t.cartEmpty} text={t.cartEmptyText}>
           <Link className="btn btn-primary" to={to('/products')}>
@@ -68,7 +68,7 @@ export function CartPage() {
                       value={item.quantity}
                       onChange={(quantity) => cart.setQuantity(item, quantity)}
                     />
-                    <p className="font-semibold text-navy">
+                    <p className="font-bold text-navy">
                       {price({ cents: cents(line.price) * item.quantity })}
                     </p>
                   </div>
@@ -76,10 +76,10 @@ export function CartPage() {
               </li>
             ))}
           </ul>
-          <div className="mt-6 rounded-3xl bg-mint-soft p-5">
+          <div className="mt-6 card p-5 sm:p-6">
             <p
               aria-live="polite"
-              className="flex justify-between text-lg font-semibold text-navy"
+              className="flex justify-between text-lg font-bold text-navy"
             >
               <span>{t.subtotal}</span>
               <span>{price({ cents: subtotal })}</span>

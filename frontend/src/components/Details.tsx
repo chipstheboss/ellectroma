@@ -27,7 +27,7 @@ export function Benefits({ items }: { items: string[] }) {
 }
 
 export function Details({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col divide-y divide-line">{children}</div>
+  return <div className="card flex flex-col divide-y divide-line px-5 sm:px-8">{children}</div>
 }
 
 export function DetailsBlock({
@@ -38,7 +38,7 @@ export function DetailsBlock({
   children: ReactNode
 }) {
   return (
-    <section className="py-5 first:pt-2">
+    <section className="py-6">
       <h2 className="mb-2 text-xl">{title}</h2>
       {children}
     </section>

@@ -29,7 +29,7 @@ export function PackPage() {
   return (
     <div
       key={pack.slug}
-      className="shell grid gap-x-10 gap-y-6 py-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]"
+      className="shell grid gap-x-10 gap-y-8 py-6 lg:py-10 lg:grid-cols-gallery lg:grid-rows-gallery"
     >
       <PageMeta title={pack.name} description={pack.description ?? undefined} />
       <div>
@@ -37,7 +37,7 @@ export function PackPage() {
           eager
           src={pack.image}
           small={pack.small_image}
-          sizes="(min-width: 1024px) 548px, calc(100vw - 32px)"
+          sizes="(min-width: 1280px) 650px, (min-width: 1024px) 50vw, calc(100vw - 32px)"
           alt={pack.name}
           kind="pack"
         />
@@ -45,7 +45,7 @@ export function PackPage() {
       </div>
       <div className="flex flex-col gap-5 lg:row-span-2">
         <div>
-          <h1 className="text-2xl sm:text-4xl">{pack.name}</h1>
+          <h1 className="text-section sm:text-section-lg">{pack.name}</h1>
           <Price className="mt-2 text-3xl" amount={pack.price} old={pack.old_price} />
         </div>
         <Benefits items={[t.benefitCod, t.benefitFee]} />

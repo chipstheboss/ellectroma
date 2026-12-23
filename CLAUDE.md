@@ -49,6 +49,8 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - `IMAGE_DISK` chooses where photos go: `public` (local folder) or `supabase`. Read it through `config('filesystems.images')`.
 - In `backend/phpunit*.xml`, every `<env>` needs the same `<server>` line, or Docker's variables win over the test settings.
 - Image versions are pinned. Shell scripts need LF line endings (`.gitattributes`).
+- Store colors, radius, shadows, type sizes and spacing are theme values in `frontend/src/index.css`: use them, never hard-coded values. The admin keeps its own look in `frontend/src/admin/theme.css`; check it after changing a shared class.
+- Scrolling rows of cards use `ProductShelf`.
 - Use Tailwind's logical utilities (`ms-`, `pe-`, `text-start`), not left/right ones, so RTL works.
 
 ## Checks

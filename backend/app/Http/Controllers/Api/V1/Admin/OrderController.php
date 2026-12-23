@@ -16,6 +16,7 @@ use App\Services\ReviewService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -101,6 +102,16 @@ class OrderController extends Controller
         );
 
         return new AdminOrderResource($order->load(self::DETAILS));
+    }
+
+    /** Products not yet shipped go back into stock. */
+    public function destroy(Order $order, OrderService $orders): Response
+    {
+        Gate::authorize('delete', $order);
+
+        $orders->delete($order);
+
+        return response()->noContent();
     }
 
     /** The link is only shown once: the database keeps a hash of it. */

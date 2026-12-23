@@ -116,7 +116,7 @@ export function CityField({
         role="listbox"
         aria-label={t.city}
         hidden={!open || matches.length === 0}
-        className="absolute inset-x-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-2xl border border-field bg-white p-1 shadow-xl"
+        className="absolute inset-x-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-control border border-field bg-white p-1 shadow-lift"
         // Keep the focus in the field while using the list.
         onMouseDown={(event) => event.preventDefault()}
       >

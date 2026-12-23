@@ -26,6 +26,7 @@ import { PackPage, PacksPage } from './PackPages'
 import { ProductPage, ProductsPage } from './ProductPages'
 import { ReviewsPage } from './ReviewsPage'
 import { AdminContext, adminLocales, useAdmin } from './text'
+import './theme.css'
 import { Errors, Field, Form, Page } from './ui'
 
 const me = '/admin/me'
@@ -59,6 +60,11 @@ export function AdminApp() {
   const [locale, setLocale] = useState<Locale>(() =>
     localStorage.getItem(LOCALE_KEY) === 'fr' ? 'fr' : 'ar',
   )
+  // See theme.css.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('admin')
+    return () => document.documentElement.classList.remove('admin')
+  }, [])
   // Before the children load, because the API answers in the page's language.
   useLayoutEffect(() => {
     document.documentElement.lang = locale

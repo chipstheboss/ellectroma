@@ -583,7 +583,11 @@ export interface paths {
         get: operations["adminGetOrder"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete an order
+         * @description Products of an order that has not shipped go back into stock. An order with reviews cannot be deleted (409).
+         */
+        delete: operations["adminDeleteOrder"];
         options?: never;
         head?: never;
         /**
@@ -2792,6 +2796,35 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    adminDeleteOrder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Decoded value of the XSRF-TOKEN cookie */
+                "X-XSRF-TOKEN": components["parameters"]["Xsrf"];
+            };
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            419: components["responses"]["CsrfMismatch"];
             429: components["responses"]["TooMany"];
         };
     };

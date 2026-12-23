@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { cents, useLocale, type Locale } from '../i18n'
 import { useOne, useSend, type AdminCity, type AdminOrder, type OrderStatus } from './api'
 import { ContactButtons } from './contact'
 import { localPhone, text, whatsappUrl } from './helpers'
 import { fill, useAdmin } from './text'
-import { Area, Dialog, Errors, Field, Form, Loaded, Page, Select, StatusBadge } from './ui'
+import { Area, Dialog, Errors, Field, Form, Loaded, Page, RemoveButton, Select, StatusBadge } from './ui'
 
 export function OrderPage() {
   const { a } = useAdmin()
@@ -21,6 +21,7 @@ export function OrderPage() {
 function Order({ order }: { order: AdminOrder }) {
   const { a, name, money, dateTime } = useAdmin()
   const { price } = useLocale()
+  const navigate = useNavigate()
   const [next, setNext] = useState<OrderStatus>()
   const [editing, setEditing] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -140,6 +141,16 @@ function Order({ order }: { order: AdminOrder }) {
       </section>
 
       {order.status === 'delivered' && <ReviewLink order={order} />}
+
+      <div className="lg:col-span-2">
+        <RemoveButton
+          path={path}
+          name={order.number}
+          label={a.deleteOrder}
+          text={order.city_editable && !order.stock_restored ? a.deleteOrderStock : a.deleteOrderText}
+          onDone={() => void navigate('/admin/orders', { replace: true })}
+        />
+      </div>
 
       {next && (
         <Dialog title={fill(a.statusConfirm, { status: a.statuses[next] })} onClose={() => setNext(undefined)}>

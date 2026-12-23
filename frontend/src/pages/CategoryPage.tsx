@@ -66,7 +66,7 @@ export function CategoryPage() {
   return (
     <div className="shell py-8">
       <PageMeta title={title} noindex={active > 0} />
-      <h1 className="min-h-10 text-3xl">{title}</h1>
+      <h1 className="min-h-10 text-section sm:text-section-lg">{title}</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr] lg:items-start">
         <details
@@ -163,7 +163,7 @@ export function CategoryPage() {
           </div>
 
           {products.isPending ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-shelf lg:grid-cols-3">
               <Skeleton count={6} />
             </div>
           ) : products.isError ? (

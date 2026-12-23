@@ -9,9 +9,10 @@ import {
   type ProductDetail,
 } from '../api/queries'
 import { Picture } from '../components/Art'
-import { ProductGrid, ReviewCard } from '../components/Cards'
+import { ProductCard, ReviewCard } from '../components/Cards'
 import { Benefits, Details, DetailsBlock } from '../components/Details'
 import { OrderPanel } from '../components/OrderPanel'
+import { ProductShelf } from '../components/ProductShelf'
 import {
   LoadError,
   NotFound,
@@ -73,12 +74,12 @@ function Product({ product }: { product: ProductDetail }) {
   return (
     <>
       <PageMeta title={product.name} description={product.description ?? undefined} />
-      <div className="shell grid gap-x-10 gap-y-6 py-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+      <div className="shell grid gap-x-10 gap-y-8 py-6 lg:py-10 lg:grid-cols-gallery lg:grid-rows-gallery">
         <Gallery product={product} />
 
         <div className="flex flex-col gap-5 lg:row-span-2">
           <div>
-            <h1 className="text-2xl sm:text-4xl">{product.name}</h1>
+            <h1 className="text-section sm:text-section-lg">{product.name}</h1>
             {product.rating_average !== null && (
               <a href="#reviews" className="mt-2 inline-flex items-center gap-2">
                 <Stars rating={product.rating_average} />
@@ -165,9 +166,11 @@ function Product({ product }: { product: ProductDetail }) {
       </div>
 
       {related.length > 0 && (
-        <Section title={t.related}>
-          <ProductGrid products={related} />
-        </Section>
+        <ProductShelf title={t.related}>
+          {related.map((item) => (
+            <ProductCard key={item.id} product={item} />
+          ))}
+        </ProductShelf>
       )}
     </>
   )
@@ -184,7 +187,7 @@ function Gallery({ product }: { product: ProductDetail }) {
         eager
         src={image?.url}
         small={image?.small_url}
-        sizes="(min-width: 1024px) 548px, calc(100vw - 32px)"
+        sizes="(min-width: 1280px) 650px, (min-width: 1024px) 50vw, calc(100vw - 32px)"
         alt={image?.alt}
         kind={product.category.slug}
       />
@@ -198,7 +201,7 @@ function Gallery({ product }: { product: ProductDetail }) {
                 aria-label={fill(t.photo, { n: index + 1 })}
                 aria-pressed={index === selected}
                 onClick={() => setSelected(index)}
-                className="block size-16 overflow-hidden rounded-2xl border-2 border-line aria-pressed:border-navy"
+                className="block size-16 overflow-hidden rounded-control border-2 border-line aria-pressed:border-navy"
               >
                 <img src={item.small_url} alt="" width={64} height={64} className="size-full object-cover" />
               </button>

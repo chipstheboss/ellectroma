@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Link,
   NavLink,
   Outlet,
   ScrollRestoration,
   useLocation,
+  useNavigate,
   useNavigation,
 } from 'react-router'
 import { categoriesQuery } from '../api/queries'
@@ -55,6 +56,9 @@ export function Layout({ locale }: { locale: Locale }) {
           <span className="sr-only">{t.loading}</span>
         </div>
       )}
+      <p className="on-navy bg-navy px-gutter py-2 text-center text-sm font-medium text-white">
+        {t.announcement}
+      </p>
       <Header key={pathname} />
       <main
         id="main"
@@ -67,7 +71,7 @@ export function Layout({ locale }: { locale: Locale }) {
       <Footer />
       <WhatsAppLink
         iconOnly
-        className={`fixed end-4 z-30 size-14 place-items-center rounded-full border-2 border-navy bg-mint text-navy shadow-lg hover:bg-white ${
+        className={`fixed end-4 z-30 size-14 place-items-center rounded-full bg-mint text-navy shadow-lift hover:bg-mint-strong ${
           hasOrderBar ? 'bottom-6 hidden lg:grid' : 'bottom-6 grid'
         }`}
       />
@@ -83,11 +87,19 @@ export function Layout({ locale }: { locale: Locale }) {
 function Header() {
   const { t, to, locale } = useLocale()
   const { pathname, search } = useLocation()
-  const [open, setOpen] = useState(false)
-  const toggle = useRef<HTMLButtonElement>(null)
+  const navigate = useNavigate()
+  const [open, setOpen] = useState<'menu' | 'search' | null>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const searchButton = useRef<HTMLButtonElement>(null)
+  const searchField = useRef<HTMLInputElement>(null)
+  const searchId = useId()
   const { data: categories = [] } = useQuery(categoriesQuery(locale))
   const count = useCart().reduce((sum, item) => sum + item.quantity, 0)
   const other = locale === 'ar' ? 'fr' : 'ar'
+
+  useEffect(() => {
+    if (open === 'search') searchField.current?.focus()
+  }, [open])
 
   const links = [
     ...categories.map((category) => ({
@@ -97,57 +109,78 @@ function Header() {
     { to: to('/products'), label: t.allProducts },
   ]
 
+  const submitSearch = (event: FormEvent) => {
+    event.preventDefault()
+    const text = searchField.current?.value.trim()
+    setOpen(null)
+    void navigate(to(text ? `/products?q=${encodeURIComponent(text)}` : '/products'))
+  }
+
+  const languageLink = (className: string) => (
+    <Link
+      to={{ pathname: pathname.replace(/^\/\w+/, `/${other}`), search }}
+      aria-label={t.switchLanguage}
+      className={`min-h-11 items-center rounded-control px-3 text-sm font-medium text-navy hover:bg-mint-soft ${className}`}
+    >
+      {t.otherLanguage}
+    </Link>
+  )
+
   return (
     <header
       className="sticky top-0 z-40 border-b border-line bg-white"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
-          setOpen(false)
-          toggle.current?.focus()
+          const button = open === 'menu' ? menuButton : searchButton
+          setOpen(null)
+          button.current?.focus()
         }
       }}
     >
-      <div className="shell flex min-h-16 items-center gap-2">
-        <button
-          ref={toggle}
-          type="button"
-          aria-expanded={open}
-          aria-controls="menu"
-          aria-label={t.menu}
-          onClick={() => setOpen(!open)}
-          className="-ms-2 grid size-12 place-items-center rounded-2xl text-navy hover:bg-mint-soft lg:hidden"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="size-6 stroke-current"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
-            <path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
-          </svg>
-        </button>
+      <div className="shell flex min-h-14 flex-wrap items-center gap-1">
         <Link
           to={to()}
-          className="me-auto flex items-center gap-2 rounded-xl py-2 text-xl font-semibold text-navy lg:me-8"
+          className="me-auto flex min-h-11 items-center gap-2 rounded-control ps-1 text-xl font-bold text-navy lg:me-8"
         >
           <span aria-hidden="true" className="size-3 rounded-full bg-mint ring-4 ring-navy" />
           <span className="ps-1">{t.siteName}</span>
         </Link>
-        <nav aria-label={t.mainNav} className="me-auto hidden lg:block">
-          <NavList links={links} className="flex gap-1" />
-        </nav>
-        <Link
-          to={{ pathname: pathname.replace(/^\/\w+/, `/${other}`), search }}
-          aria-label={t.switchLanguage}
-          className="flex min-h-12 items-center rounded-2xl px-3 text-sm font-medium text-navy hover:bg-mint-soft"
+        <form
+          id={searchId}
+          role="search"
+          onSubmit={submitSearch}
+          className={`order-last w-full gap-2 pb-3 lg:order-none lg:me-auto lg:flex lg:w-auto lg:max-w-md lg:grow lg:py-1.5 ${
+            open === 'search' ? 'flex' : 'hidden'
+          }`}
         >
-          {t.otherLanguage}
-        </Link>
+          <input
+            ref={searchField}
+            type="search"
+            maxLength={100}
+            aria-label={t.search}
+            placeholder={t.search}
+            className="field min-h-11 min-w-0 py-2"
+          />
+          <button type="submit" aria-label={t.searchButton} className="btn-icon bg-mint-soft hover:bg-mint">
+            <SearchIcon />
+          </button>
+        </form>
+        {languageLink('hidden sm:flex')}
+        <button
+          ref={searchButton}
+          type="button"
+          aria-expanded={open === 'search'}
+          aria-controls={searchId}
+          aria-label={t.search}
+          onClick={() => setOpen(open === 'search' ? null : 'search')}
+          className="btn-icon lg:hidden"
+        >
+          <SearchIcon />
+        </button>
         <Link
           to={to('/cart')}
           aria-label={fill(t.cartCount, { n: count })}
-          className="relative -me-2 grid size-12 place-items-center rounded-2xl text-navy hover:bg-mint-soft"
+          className="btn-icon relative"
         >
           <svg
             viewBox="0 0 24 24"
@@ -162,22 +195,59 @@ function Header() {
           {count > 0 && (
             <span
               aria-hidden="true"
-              className="absolute end-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-mint px-1 text-xs font-semibold text-navy"
+              className="absolute end-0 top-0 grid min-w-5 place-items-center rounded-full bg-mint px-1 text-xs font-bold text-navy"
             >
               {count}
             </span>
           )}
         </Link>
+        <button
+          ref={menuButton}
+          type="button"
+          aria-expanded={open === 'menu'}
+          aria-controls="menu"
+          aria-label={t.menu}
+          onClick={() => setOpen(open === 'menu' ? null : 'menu')}
+          className="btn-icon -me-2"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-6 stroke-current"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d={open === 'menu' ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} />
+          </svg>
+        </button>
       </div>
       <nav
         id="menu"
         aria-label={t.mainNav}
-        hidden={!open}
-        className="border-t border-line lg:hidden"
+        hidden={open !== 'menu'}
+        className="absolute inset-x-0 top-full border-y border-line bg-white shadow-lift"
       >
-        <NavList links={links} className="shell flex flex-col py-3" />
+        <div className="shell py-3">
+          <NavList links={links} className="flex flex-col lg:flex-row lg:flex-wrap" />
+          {languageLink('flex sm:hidden')}
+        </div>
       </nav>
     </header>
+  )
+}
+
+function SearchIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-6 fill-none stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.500 4.500" />
+    </svg>
   )
 }
 
@@ -194,7 +264,7 @@ function NavList({
         <li key={link.to}>
           <NavLink
             to={link.to}
-            className="flex min-h-12 items-center rounded-2xl px-3 text-navy hover:bg-mint-soft aria-[current=page]:bg-mint-soft aria-[current=page]:font-medium"
+            className="flex min-h-12 items-center rounded-control px-3 text-navy hover:bg-mint-soft aria-[current=page]:bg-mint-soft aria-[current=page]:font-medium"
           >
             {link.label}
           </NavLink>
@@ -208,10 +278,10 @@ function Footer() {
   const { t, to } = useLocale()
   const pages = ['contact', 'delivery', 'returns', 'privacy', 'terms'] as const
   return (
-    <footer className="on-navy mt-12 bg-navy pt-12 pb-28 text-white">
+    <footer className="on-navy mt-section bg-navy pt-12 pb-28 text-white lg:mt-section-lg">
       <div className="shell grid gap-8 sm:grid-cols-2">
         <div>
-          <p className="text-xl font-semibold">{t.siteName}</p>
+          <p className="text-xl font-bold">{t.siteName}</p>
           <p className="mt-2 max-w-xs text-white/85">{t.tagline}</p>
         </div>
         <nav aria-label={t.help}>

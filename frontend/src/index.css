@@ -1,33 +1,70 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/readex-pro/index.css';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
 
-@theme {
-  --font-sans: 'Readex Pro Variable', system-ui, sans-serif;
-  /* Mint is too light for text on white: use it for surfaces and shapes only. */
+/* The admin replaces some of these values in admin/theme.css. */
+@theme static {
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+
+  --color-page: #f4f7f8;
+  --color-navy: #0f1f3d;
+  --color-navy-light: #22375f;
+  --color-ink: #5b6780;
+  /* Mint is too light for white text or for text on white: only navy goes on it. */
   --color-mint: #77e4c8;
-  --color-mint-soft: #e4f9f3;
-  --color-navy: #0b1f3a;
-  --color-navy-light: #1b3a63;
-  --color-ink: #3a4a60;
-  --color-line: #dbe3ea;
-  --color-field: #6b7b90;
+  --color-mint-strong: #56d6b6;
+  --color-mint-soft: #e1f7f0;
+  --color-sky-soft: #e0edf8;
+  --color-sand: #f3ebdf;
+  --color-line: #dde4ea;
+  --color-field: #738097;
   --color-danger: #b42318;
+  /* Behind photos and drawings, and the circle in each drawing. */
+  --color-image: #eaf0f3;
+  --color-drawing: #ffffff;
+
+  --radius-card: 1.5rem;
+  --radius-control: 1rem;
+  --shadow-card: 0 1px 2px rgb(15 31 61 / 0.04), 0 8px 24px rgb(15 31 61 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(15 31 61 / 0.05), 0 16px 40px rgb(15 31 61 / 0.13);
+  --default-transition-duration: 200ms;
+
+  --container-store: 80rem;
+  --spacing-gutter: 1rem;
+  --spacing-gutter-lg: 1.5rem;
+  --spacing-shelf: 1.25rem;
+  --spacing-section: 4.5rem;
+  --spacing-section-lg: 7rem;
+
+  /* Product and pack pages: the photo is a little wider than the order form. */
+  --grid-template-columns-gallery: 1.2fr 1fr;
+  --grid-template-rows-gallery: auto 1fr;
+
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 1.2;
+  --text-hero-lg: 4.5rem;
+  --text-hero-lg--line-height: 1.12;
+  --text-section: 1.625rem;
+  --text-section--line-height: 1.3;
+  --text-section-lg: 2.125rem;
+  --text-section-lg--line-height: 1.3;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    @apply bg-white font-sans leading-relaxed text-ink antialiased;
+    @apply bg-page font-sans leading-relaxed text-ink antialiased;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-semibold text-balance text-navy;
+    @apply font-bold text-balance text-navy;
   }
 
   :focus-visible {
@@ -59,27 +96,50 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-center font-medium transition-colors;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-6 py-3 text-center font-bold transition-colors;
   }
 
   .btn-primary {
-    @apply bg-navy text-white hover:bg-navy-light disabled:bg-field;
+    @apply bg-mint text-navy hover:bg-mint-strong disabled:bg-line disabled:text-ink;
   }
 
   .btn-secondary {
-    @apply border-2 border-navy bg-white text-navy hover:bg-mint-soft disabled:border-field disabled:text-field;
+    @apply border border-navy bg-white text-navy hover:bg-mint-soft disabled:border-line disabled:text-ink;
+  }
+
+  .btn-icon {
+    @apply grid size-11 shrink-0 place-items-center rounded-control text-navy transition-colors hover:bg-mint-soft;
   }
 
   .field {
-    @apply block min-h-12 w-full rounded-2xl border border-field bg-white px-4 py-3 text-navy placeholder:text-field aria-invalid:border-2 aria-invalid:border-danger;
+    @apply block min-h-12 w-full rounded-control border border-field bg-white px-4 py-3 text-navy placeholder:text-ink aria-invalid:border-2 aria-invalid:border-danger;
   }
 
   .card {
-    @apply rounded-3xl border border-line bg-white;
+    @apply rounded-card bg-white shadow-card;
+  }
+
+  /* A card that is one large link: .card-link covers it, and other buttons sit above. */
+  .card-lift {
+    @apply relative transition hover:-translate-y-1 hover:shadow-lift has-[.card-link:focus-visible]:outline-3 has-[.card-link:focus-visible]:outline-offset-2 has-[.card-link:focus-visible]:outline-navy motion-reduce:hover:translate-y-0;
+  }
+
+  .card-link {
+    @apply outline-none after:absolute after:inset-0 after:rounded-card;
   }
 
   .shell {
-    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    @apply mx-auto w-full max-w-store px-gutter sm:px-gutter-lg;
+  }
+
+  /* As wide as the page, with its first card in line with .shell. */
+  .shelf {
+    --edge: var(--spacing-gutter);
+    padding-inline: max(var(--edge), calc((100% - var(--container-store)) / 2 + var(--edge)));
+    scroll-padding-inline: max(var(--edge), calc((100% - var(--container-store)) / 2 + var(--edge)));
+    scrollbar-width: none;
+    /* Room for the card shadows, which scrolling would cut off. */
+    @apply relative -my-10 flex snap-x snap-mandatory gap-shelf overflow-x-auto py-10 sm:[--edge:var(--spacing-gutter-lg)];
   }
 
   .link {

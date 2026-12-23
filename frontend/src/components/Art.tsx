@@ -51,7 +51,7 @@ export function Art({ kind, className = '' }: { kind?: string; className?: strin
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <circle cx="100" cy="100" r="88" className="fill-mint" stroke="none" />
+      <circle cx="100" cy="100" r="88" className="fill-drawing" stroke="none" />
       {drawings[kind ?? ''] ?? drawings.pack}
     </svg>
   )
@@ -65,6 +65,7 @@ export function Picture({
   alt = '',
   kind,
   eager,
+  className = 'aspect-square rounded-card bg-image',
 }: {
   src?: string | null
   /** The 480 pixel version. */
@@ -74,9 +75,11 @@ export function Picture({
   alt?: string
   kind?: string
   eager?: boolean
+  /** Shape and background. */
+  className?: string
 }) {
   return (
-    <div className="grid aspect-square place-items-center overflow-hidden rounded-3xl bg-mint-soft">
+    <div className={`grid place-items-center overflow-hidden ${className}`}>
       {src ? (
         <img
           src={src}
@@ -88,7 +91,7 @@ export function Picture({
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
           fetchPriority={eager ? 'high' : 'auto'}
-          className="size-full object-cover"
+          className="size-full min-h-0 object-cover"
         />
       ) : (
         <Art kind={kind} className="w-3/4" />

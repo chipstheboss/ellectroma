@@ -17,6 +17,7 @@ return [
     'review_link_used' => 'Ce lien a déjà été utilisé.',
     'review_wrong_product' => 'Ce produit ne fait pas partie de la commande.',
     'review_thanks' => 'Merci. Votre avis sera publié après vérification.',
+    'order_has_reviews' => 'Impossible de supprimer une commande qui a des avis.',
     'city_after_shipping' => 'La ville ne peut plus changer après l’expédition.',
     'storage_missing' => 'Le stockage des images n’est pas encore configuré. Ajoutez ses clés dans la configuration du serveur.',
     'login_failed' => 'E-mail ou mot de passe incorrect.',

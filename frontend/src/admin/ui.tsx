@@ -310,10 +310,14 @@ export function Check({ label, name, defaultChecked }: FieldProps & { defaultChe
 export function RemoveButton({
   path,
   name,
+  label,
+  text,
   onDone,
 }: {
   path: `/${string}`
   name: string
+  label?: string
+  text?: string
   onDone?: () => void
 }) {
   const { a } = useAdmin()
@@ -324,12 +328,12 @@ export function RemoveButton({
   })
   return (
     <>
-      <button type="button" className="min-h-11 px-2 font-medium text-danger underline underline-offset-4" aria-label={`${a.remove}: ${name}`} onClick={() => setOpen(true)}>
-        {a.remove}
+      <button type="button" className="min-h-11 px-2 font-medium text-danger underline underline-offset-4" aria-label={label ?? `${a.remove}: ${name}`} onClick={() => setOpen(true)}>
+        {label ?? a.remove}
       </button>
       {open && (
         <Dialog title={fill(a.removeTitle, { name })} onClose={() => setOpen(false)}>
-          <p className="mb-4">{a.removeText}</p>
+          <p className="mb-4">{text ?? a.removeText}</p>
           <Errors error={remove.error} />
           <button
             type="button"
