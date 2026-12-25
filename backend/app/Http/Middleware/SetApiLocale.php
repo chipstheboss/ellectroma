@@ -9,10 +9,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetApiLocale
 {
-    /** Answer in Arabic unless the request asks for French. */
+    /** Answer in French unless the request asks for another language that this part of the API has. */
     public function handle(Request $request, Closure $next): Response
     {
-        app()->setLocale($request->getPreferredLanguage(Languages::ALL) ?? 'ar');
+        $languages = $request->is('api/v1/admin/*') ? Languages::ADMIN : Languages::ALL;
+        app()->setLocale($request->getPreferredLanguage($languages) ?? $languages[0]);
 
         $response = $next($request);
         $response->headers->set('Vary', 'Accept-Language', false);

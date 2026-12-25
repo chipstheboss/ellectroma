@@ -38,8 +38,7 @@ export function ProductShelf({
     const element = list.current
     if (!element) return
     const measure = () => {
-      // Negative in Arabic, where the row starts on the right.
-      const position = Math.abs(element.scrollLeft)
+      const position = element.scrollLeft
       const start = position < 2
       const end = position + element.clientWidth > element.scrollWidth - 2
       setEdges((old) => (old.start === start && old.end === end ? old : { start, end }))
@@ -59,7 +58,7 @@ export function ProductShelf({
     if (!element) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     element.scrollBy({
-      left: element.clientWidth * 0.75 * step * (locale === 'ar' ? -1 : 1),
+      left: element.clientWidth * 0.75 * step,
       behavior: calm ? 'instant' : 'smooth',
     })
   }

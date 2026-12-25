@@ -3,16 +3,12 @@ import { useId, useState, type KeyboardEvent, type Ref } from 'react'
 import { citiesQuery, type City } from '../api/queries'
 import { useLocale } from '../i18n'
 
-/** Ignore accents, vowel marks and common Arabic spelling variants. */
+/** Ignore accents and capital letters. */
 const simplify = (text: string) =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/(^|\s)ال/g, '$1')
     .trim()
 
 /** Searchable city list that also works with the keyboard alone. */

@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { addDays, today } from './text'
 
 export const whatsappUrl = (phone: string, message: string) =>
   `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
@@ -26,4 +27,24 @@ export function useFilters() {
     },
     clear: () => setSearch({}, { replace: true, preventScrollReset: true }),
   }
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** The chosen period, the last 30 days at first. */
+export function usePeriod() {
+  const { get } = useFilters()
+  const now = today()
+  const presets = {
+    today: now,
+    days7: addDays(now, -6),
+    days30: addDays(now, -29),
+    thisMonth: `${now.slice(0, 8)}01`,
+    days90: addDays(now, -89),
+    thisYear: `${now.slice(0, 4)}-01-01`,
+  }
+  const from = DATE.test(get('from')) ? get('from') : presets.days30
+  const to = DATE.test(get('to')) && get('to') >= from ? get('to') : now < from ? from : now
+  const preset = to === now ? (Object.keys(presets) as (keyof typeof presets)[]).find((key) => presets[key] === from) : undefined
+  return { from, to, now, presets, preset }
 }

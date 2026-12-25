@@ -1,4 +1,4 @@
-import type { Messages } from './ar'
+import type { Messages } from './fr'
 
 export const en: Messages = {
   siteName: 'Ellectroma',
@@ -6,7 +6,7 @@ export const en: Messages = {
   currency: 'MAD',
   skip: 'Skip to content',
   language: 'Language',
-  languages: { ar: 'Arabic', fr: 'French', en: 'English' },
+  languages: { fr: 'French', en: 'English' },
   menu: 'Menu',
   mainNav: 'Main navigation',
   home: 'Home',
@@ -32,6 +32,9 @@ export const en: Messages = {
 
   heroTitle: 'Choose what’s useful, pay on delivery',
   heroText: 'You see the price and the delivery fee before you confirm.',
+  darkMode: 'Dark mode',
+  color: 'Colour',
+  colors: { blue: 'Blue', black: 'Black', green: 'Green' },
   announcements: [
     'Pay in cash on delivery',
     'No online payment',
@@ -228,6 +231,34 @@ export const en: Messages = {
   payOnDelivery: 'To pay on delivery',
   noOrder: 'No recent order on this device',
   noOrderText: 'If you have already ordered, contact us with your phone number.',
+
+  trackTitle: 'Track my order',
+  trackText: 'Enter the number you received after ordering and the phone number you ordered with.',
+  trackNumberHint: 'For example EL-261225-ABC234',
+  trackSubmit: 'See my order',
+  errNumber: 'Enter your order number.',
+  trackNone: 'No order matches this number and phone. Check both, or message us.',
+  trackSteps: 'Order steps',
+  trackAnother: 'Track another order',
+  trackUpcoming: 'Upcoming',
+  trackStatus: {
+    new: 'Order recorded',
+    confirmed: 'Order confirmed',
+    refused: 'Order cancelled',
+    shipped: 'Order shipped',
+    out_for_delivery: 'Out for delivery',
+    delivered: 'Order delivered',
+    returned: 'Order returned',
+  },
+  trackNext: {
+    new: 'We will call you to confirm it.',
+    confirmed: 'We are preparing your parcel.',
+    refused: 'Nothing will be delivered and you have nothing to pay.',
+    shipped: 'Your parcel is on its way.',
+    out_for_delivery: 'Have {amount} ready in cash.',
+    delivered: 'Thank you for your order.',
+    returned: 'We have recorded the return.',
+  },
 
   contact: 'Contact',
   delivery: 'Delivery',

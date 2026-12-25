@@ -28,10 +28,10 @@ class PageService
 
     public function admin(): string
     {
-        return $this->html('ar', [
+        return $this->html(Languages::ALL[0], [
             '<meta name="robots" content="noindex">',
             ...$this->scripts('src/admin/AdminApp.tsx'),
-        ], __('pages.site', [], 'ar'));
+        ], __('pages.site', [], Languages::ALL[0]));
     }
 
     /**
@@ -57,7 +57,7 @@ class PageService
             ...($indexed
                 ? $this->sharing($locale, $path, $title, $description, $page)
                 : ['<meta data-page name="robots" content="noindex">']),
-            ...$this->fonts($locale),
+            ...$this->fonts(),
             ...(isset($page['file']) ? $this->scripts("src/pages/{$page['file']}.tsx") : []),
         ];
 
@@ -98,6 +98,7 @@ class PageService
                 'title' => __('pages.choose.0'), 'description' => __('pages.choose.1'), 'file' => 'GuidePage',
                 'data' => $query === [] ? [[['/guide'], $this->store->guide([])['data']]] : [],
             ],
+            $path === 'track' => ['title' => __('pages.track.0'), 'description' => __('pages.track.1'), 'file' => 'TrackPage'],
             isset(self::PRIVATE_PAGES[$path]) => [
                 'title' => __("pages.{$path}"), 'private' => true, 'file' => self::PRIVATE_PAGES[$path],
             ],
@@ -211,7 +212,7 @@ class PageService
         $tags = [
             '<link data-page rel="canonical" href="'.e($url($locale)).'">',
             ...array_map(fn ($language) => '<link data-page rel="alternate" hreflang="'.$language.'" href="'.e($url($language)).'">', Languages::ALL),
-            '<link data-page rel="alternate" hreflang="x-default" href="'.e($url('ar')).'">',
+            '<link data-page rel="alternate" hreflang="x-default" href="'.e($url(Languages::ALL[0])).'">',
         ];
 
         foreach ([
@@ -306,11 +307,11 @@ class PageService
     }
 
     /** @return list<string> */
-    private function fonts(string $locale): array
+    private function fonts(): array
     {
         $files = array_filter(
             array_column($this->manifest(), 'file'),
-            fn ($file) => preg_match($locale === 'ar' ? '/plex-sans-arabic-arabic-(400|700)-normal.*woff2$/' : '/plex-sans-arabic-latin-(400|700)-normal.*woff2$/', $file),
+            fn ($file) => preg_match('/plex-sans-arabic-latin-(400|700)-normal.*woff2$/', $file),
         );
 
         return array_map(
@@ -329,7 +330,7 @@ class PageService
     private function html(string $locale, array $head, string $title): string
     {
         $html = (string) file_get_contents(public_path('build/index.html'));
-        $start = '<html lang="'.$locale.'" dir="'.($locale === 'ar' ? 'rtl' : 'ltr').'">';
+        $start = '<html lang="'.$locale.'" dir="ltr">';
 
         // Callbacks, because "$1" in a product name must stay as it is.
         $html = preg_replace_callback('/<html[^>]*>/', fn () => $start, $html, 1);

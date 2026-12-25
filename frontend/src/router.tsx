@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, redirect, type RouteObject } from 'react-router'
 import { Layout } from './components/Layout'
 import { PageLoader } from './components/Motion'
 import { NotFound } from './components/ui'
@@ -27,6 +27,7 @@ const pages = (): RouteObject[] => [
   { path: 'product/:slug', ...page(async () => (await import('./pages/ProductPage')).ProductPage) },
   { path: 'pack/:slug', ...page(async () => (await import('./pages/PackPage')).PackPage) },
   { path: 'choose', ...page(async () => (await import('./pages/GuidePage')).GuidePage) },
+  { path: 'track', ...page(async () => (await import('./pages/TrackPage')).TrackPage) },
   { path: 'cart', ...page(async () => (await import('./pages/CartPage')).CartPage) },
   { path: 'checkout', ...page(async () => (await import('./pages/CheckoutPage')).CheckoutPage) },
   { path: 'thank-you', ...page(async () => (await import('./pages/ThankYouPage')).ThankYouPage) },
@@ -62,6 +63,8 @@ export const router = createBrowserRouter([
     errorElement: <CrashPage />,
     hydrateFallbackElement: <p />,
   },
-  // Arabic is the default for the root and for any address without a language.
-  { path: '*', element: <Navigate to="/ar" replace /> },
+  // The store used to be in Arabic too: old links open the French page. Same as routes/web.php.
+  { path: '/ar/*', loader: ({ request }) => redirect(request.url.slice(new URL(request.url).origin.length).replace(/^\/ar/, '/fr')) },
+  // French is the default for the root and for any address without a language.
+  { path: '*', element: <Navigate to="/fr" replace /> },
 ])

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Support\Csv;
 use Illuminate\Database\Eloquent\Builder;
 
 /** Writes orders as CSV that Excel opens directly with French or Moroccan settings. */
@@ -21,12 +22,11 @@ class OrderExportService
      */
     public function write(Builder $orders, $output): void
     {
-        // Tells Excel the file is UTF-8, otherwise Arabic is unreadable.
-        fwrite($output, "\xEF\xBB\xBF");
-        $this->line($output, array_map(fn ($column) => __("export.columns.{$column}"), self::COLUMNS));
+        $csv = new Csv($output);
+        $csv->line(array_map(fn ($column) => __("export.columns.{$column}"), self::COLUMNS));
 
         foreach ($orders->with(['city', 'items'])->lazyByIdDesc(500) as $order) {
-            $this->line($output, [
+            $csv->line([
                 $order->number,
                 $order->created_at->timezone('Africa/Casablanca')->format('Y-m-d H:i'),
                 __("export.status.{$order->status->value}"),
@@ -36,28 +36,11 @@ class OrderExportService
                 $order->city->translated('name'),
                 $order->address,
                 $order->items->map(fn ($item) => "{$item->quantity} x {$item->name}")->implode(' + '),
-                $this->amount($order->subtotal),
-                $this->amount($order->delivery_fee),
-                $this->amount($order->total),
+                Csv::number($order->subtotal),
+                Csv::number($order->delivery_fee),
+                Csv::number($order->total),
                 $order->notes,
             ]);
         }
-    }
-
-    /**
-     * @param  resource  $output
-     * @param  list<string|null>  $values
-     */
-    private function line($output, array $values): void
-    {
-        // Customers type some of these values. A quote stops Excel from running one as a formula.
-        $values = array_map(fn ($value) => preg_match('/^\s*[=+\-@]/', (string) $value) ? "'{$value}" : (string) $value, $values);
-
-        fputcsv($output, $values, ';', '"', '');
-    }
-
-    private function amount(string $amount): string
-    {
-        return str_replace('.', ',', $amount);
     }
 }

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name_ar', 'name_fr', 'name_en', 'slug', 'description_ar', 'description_fr', 'description_en', 'box_contents_ar', 'box_contents_fr', 'box_contents_en', 'specs', 'uses', 'warranty_months', 'price', 'old_price', 'cost_price', 'stock', 'active'])]
+#[Fillable(['category_id', 'name_fr', 'name_en', 'slug', 'description_fr', 'description_en', 'box_contents_fr', 'box_contents_en', 'specs', 'uses', 'warranty_months', 'price', 'old_price', 'cost_price', 'stock', 'active'])]
 #[Hidden(['cost_price'])]
 class Product extends Model
 {

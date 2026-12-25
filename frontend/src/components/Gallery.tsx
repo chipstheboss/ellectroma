@@ -10,7 +10,7 @@ interface Photo {
 
 /** Photos to swipe on phones. Larger screens also get arrows and thumbnails. */
 export function Gallery({ photos, kind }: { photos: Photo[]; kind: string }) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const list = useRef<HTMLUListElement>(null)
   const [selected, setSelected] = useState(0)
   const sizes = '(min-width: 1280px) 650px, (min-width: 1024px) 50vw, calc(100vw - 32px)'
@@ -29,8 +29,7 @@ export function Gallery({ photos, kind }: { photos: Photo[]; kind: string }) {
     if (!element) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     element.scrollTo({
-      // Negative in Arabic, where the first photo is on the right.
-      left: element.clientWidth * index * (locale === 'ar' ? -1 : 1),
+      left: element.clientWidth * index,
       behavior: calm ? 'instant' : 'smooth',
     })
   }

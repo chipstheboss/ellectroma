@@ -31,6 +31,7 @@ Route::middleware(['throttle:public', 'cache.headers:public;max_age=60'])->group
 });
 
 Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:orders');
+Route::post('/orders/track', [OrderController::class, 'track'])->middleware('throttle:tracking');
 
 Route::middleware('throttle:review-links')->group(function () {
     Route::get('/review-links/{token}', [ReviewLinkController::class, 'show']);
@@ -45,6 +46,8 @@ Route::prefix('admin')->middleware(EnsureFrontendRequestsAreStateful::class)->gr
         Route::get('/me', [Admin\AuthController::class, 'me']);
         Route::post('/logout', [Admin\AuthController::class, 'logout']);
         Route::get('/statistics', Admin\StatisticsController::class);
+        Route::get('/reports', [Admin\ReportController::class, 'show']);
+        Route::get('/reports/export', [Admin\ReportController::class, 'export']);
 
         Route::apiResource('categories', Admin\CategoryController::class);
         Route::post('/categories/{category}/image', [Admin\CategoryController::class, 'image']);

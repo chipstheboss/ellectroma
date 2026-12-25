@@ -49,3 +49,19 @@ CMD ["php-fpm"]
 FROM caddy:2.11.9-alpine AS web
 COPY docker/prod/Caddyfile /etc/caddy/Caddyfile
 COPY --from=app /app/public /app/public
+
+# Render (render.yaml) cannot choose a target: it builds the last one, so keep this at the end.
+FROM caddy:2.11.9-alpine AS caddy
+# A copy without the special permission for ports 80 and 443, which some hosts refuse to run.
+RUN cp /usr/bin/caddy /tmp/caddy
+
+FROM app AS render
+COPY --from=caddy /tmp/caddy /usr/local/bin/caddy
+COPY docker/prod/Caddyfile.render /etc/caddy/Caddyfile
+COPY docker/prod/fpm.render.conf /usr/local/etc/php-fpm.d/zzz-render.conf
+COPY --chmod=755 docker/prod/render.sh /usr/local/bin/start-render
+ENV XDG_DATA_HOME=/tmp XDG_CONFIG_HOME=/tmp
+# The PHP image asks for another signal, which would skip the clean stop.
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["start-render"]
+CMD []

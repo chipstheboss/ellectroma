@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Requests\TrackOrderRequest;
 use App\Models\Category;
 use App\Models\City;
 use App\Models\Order;
@@ -65,6 +66,12 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('orders', fn (Request $request) => [
             Limit::perMinute(30)->by('ip:'.$request->ip()),
             Limit::perHour(10)->by('phone:'.hash('sha256', (string) MoroccanPhone::normalize($text($request, 'phone'))).($text($request, 'phone') === '' ? $request->ip() : '')),
+        ]);
+
+        // Per order too, so the phone of a known number cannot be guessed from many addresses.
+        RateLimiter::for('tracking', fn (Request $request) => [
+            Limit::perMinute(10)->by('track-ip:'.$request->ip()),
+            Limit::perHour(20)->by('track-order:'.hash('sha256', TrackOrderRequest::normalizeNumber($text($request, 'number')))),
         ]);
 
         RateLimiter::for('login', fn (Request $request) => [

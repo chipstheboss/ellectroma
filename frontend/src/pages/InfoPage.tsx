@@ -5,13 +5,12 @@ import { DetailsBlock, Details } from '../components/Details'
 import { LoadError, PageMeta, Skeleton, Text } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { business, TO_FILL } from '../config/business'
-import { ar } from '../content/ar'
 import { en } from '../content/en'
 import { fr } from '../content/fr'
 import type { InfoPageName } from '../content/types'
 import { useLocale } from '../i18n'
 
-const contents = { ar, fr, en }
+const contents = { fr, en }
 
 /** Contact, delivery, returns, privacy and terms. */
 export function InfoPage({ name }: { name: InfoPageName }) {

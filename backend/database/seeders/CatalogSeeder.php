@@ -49,43 +49,39 @@ class CatalogSeeder extends Seeder
     {
         // Prices and costs are placeholders. Warranty is left empty on purpose.
         $catalog = [
-            ['earbuds', 'سماعات أذن لاسلكية', 'Écouteurs sans fil', [
-                ['compact-earbuds', 'سماعات أذن لاسلكية صغيرة الحجم', 'Écouteurs sans fil compacts', 199, 90, 'التصميم', 'Format', 'داخل الأذن', 'Intra-auriculaire'],
-                ['sport-earbuds', 'سماعات أذن رياضية بخطاف', 'Écouteurs de sport avec crochet', 249, 120, 'التصميم', 'Format', 'خطاف حول الأذن', 'Crochet tour d’oreille'],
+            ['earbuds', 'Écouteurs sans fil', [
+                ['compact-earbuds', 'Écouteurs sans fil compacts', 199, 90, 'Format', 'Intra-auriculaire'],
+                ['sport-earbuds', 'Écouteurs de sport avec crochet', 249, 120, 'Format', 'Crochet tour d’oreille'],
             ]],
-            ['headphones', 'سماعات رأس', 'Casques audio', [
-                ['folding-headphones', 'سماعات رأس لاسلكية قابلة للطي', 'Casque sans fil pliable', 299, 150, 'التصميم', 'Format', 'قابلة للطي', 'Pliable'],
-                ['wired-headphones', 'سماعات رأس سلكية', 'Casque filaire', 179, 80, 'التوصيل', 'Connexion', 'سلكي', 'Filaire'],
+            ['headphones', 'Casques audio', [
+                ['folding-headphones', 'Casque sans fil pliable', 299, 150, 'Format', 'Pliable'],
+                ['wired-headphones', 'Casque filaire', 179, 80, 'Connexion', 'Filaire'],
             ]],
-            ['smartwatches', 'ساعات ذكية', 'Montres connectées', [
-                ['round-smartwatch', 'ساعة ذكية دائرية', 'Montre connectée ronde', 399, 210, 'شكل الشاشة', 'Forme de l’écran', 'دائرية', 'Ronde'],
-                ['square-smartwatch', 'ساعة ذكية مربعة', 'Montre connectée carrée', 349, 180, 'شكل الشاشة', 'Forme de l’écran', 'مربعة', 'Carrée'],
+            ['smartwatches', 'Montres connectées', [
+                ['round-smartwatch', 'Montre connectée ronde', 399, 210, 'Forme de l’écran', 'Ronde'],
+                ['square-smartwatch', 'Montre connectée carrée', 349, 180, 'Forme de l’écran', 'Carrée'],
             ]],
-            ['power-banks', 'بطاريات محمولة', 'Batteries externes', [
-                ['power-bank-10000', 'بطارية محمولة بسعة 10000 مللي أمبير ساعة', 'Batterie externe 10 000 mAh', 199, 100, 'السعة', 'Capacité', '10000 مللي أمبير ساعة', '10 000 mAh'],
-                ['power-bank-20000', 'بطارية محمولة بسعة 20000 مللي أمبير ساعة', 'Batterie externe 20 000 mAh', 299, 160, 'السعة', 'Capacité', '20000 مللي أمبير ساعة', '20 000 mAh'],
+            ['power-banks', 'Batteries externes', [
+                ['power-bank-10000', 'Batterie externe 10 000 mAh', 199, 100, 'Capacité', '10 000 mAh'],
+                ['power-bank-20000', 'Batterie externe 20 000 mAh', 299, 160, 'Capacité', '20 000 mAh'],
             ]],
         ];
 
-        foreach ($catalog as $index => [$slug, $nameAr, $nameFr, $products]) {
+        foreach ($catalog as $index => [$slug, $nameFr, $products]) {
             $category = Category::firstOrCreate(['slug' => $slug], [
-                'name_ar' => $nameAr,
                 'name_fr' => $nameFr,
                 'name_en' => self::ENGLISH[$nameFr],
                 'position' => $index + 1,
             ]);
 
-            foreach ($products as [$productSlug, $productAr, $productFr, $price, $cost, $labelAr, $labelFr, $valueAr, $valueFr]) {
+            foreach ($products as [$productSlug, $productFr, $price, $cost, $labelFr, $valueFr]) {
                 Product::firstOrCreate(['slug' => $productSlug], [
                     'category_id' => $category->id,
-                    'name_ar' => $productAr,
                     'name_fr' => $productFr,
                     'name_en' => self::ENGLISH[$productFr],
                     'specs' => [[
-                        'label_ar' => $labelAr,
                         'label_fr' => $labelFr,
                         'label_en' => self::ENGLISH[$labelFr],
-                        'value_ar' => $valueAr,
                         'value_fr' => $valueFr,
                         'value_en' => self::ENGLISH[$valueFr],
                     ]],
@@ -101,13 +97,12 @@ class CatalogSeeder extends Seeder
     private function seedPacks(): void
     {
         $packs = [
-            ['travel-pack', 'حزمة السفر', 'Pack voyage', 449, ['folding-headphones', 'power-bank-10000']],
-            ['sport-pack', 'حزمة الرياضة', 'Pack sport', 549, ['sport-earbuds', 'square-smartwatch']],
+            ['travel-pack', 'Pack voyage', 449, ['folding-headphones', 'power-bank-10000']],
+            ['sport-pack', 'Pack sport', 549, ['sport-earbuds', 'square-smartwatch']],
         ];
 
-        foreach ($packs as [$slug, $nameAr, $nameFr, $price, $productSlugs]) {
+        foreach ($packs as [$slug, $nameFr, $price, $productSlugs]) {
             $pack = Pack::firstOrCreate(['slug' => $slug], [
-                'name_ar' => $nameAr,
                 'name_fr' => $nameFr,
                 'name_en' => self::ENGLISH[$nameFr],
                 'price' => $price,

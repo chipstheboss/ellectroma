@@ -36,7 +36,7 @@ export const en: InfoContent = {
       { title: 'How we use it', text: ['To confirm and deliver your order, and to answer your questions.'] },
       { title: 'Who receives it', text: ['Courier: [TO FILL]', 'Hosting and database: [TO FILL]'] },
       { title: 'How long we keep it', text: ['[TO FILL]'] },
-      { title: 'Storage on your device', text: ['Your browser keeps the contents of the cart and, until you close the tab, the summary of your last order. That summary contains no name, phone number or address.'] },
+      { title: 'Storage on your device', text: ['Your browser keeps the contents of the cart and, until you close the tab, the summary of your last order. That summary contains no name, phone number or address.', 'If you choose dark or light mode, it also keeps that choice.'] },
       { title: 'Ad measurement', text: ['It only starts if you accept it. Meta and TikTok then receive the addresses of the pages you visit, the products, the amount and the order number, and place cookies on your device.', 'We do not send them your name, phone number, city or address. You can change your mind on this page.'] },
       { title: 'Your rights', text: ['To see, correct or delete your data: [TO FILL]', 'Declaration number with the Moroccan data protection authority, the Commission nationale de contrôle de la protection des données à caractère personnel: [TO FILL]'] },
     ],

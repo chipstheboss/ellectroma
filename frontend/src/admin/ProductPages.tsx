@@ -159,12 +159,11 @@ const toSlug = (value: string) =>
     .replace(/^-|-$/g, '')
 
 /** Names and address. The address follows the name until the first save. */
-export function NameFields({ item }: { item?: { name_ar: string; name_fr: string; name_en: string | null; slug: string } }) {
+export function NameFields({ item }: { item?: { name_fr: string; name_en: string | null; slug: string } }) {
   const { a } = useAdmin()
   const [slug, setSlug] = useState(item?.slug ?? '')
   return (
     <>
-      <Field label={a.nameAr} name="name_ar" dir="rtl" lang="ar" required maxLength={255} defaultValue={item?.name_ar} />
       <Field
         label={a.nameFr}
         name="name_fr"
@@ -182,7 +181,7 @@ export function NameFields({ item }: { item?: { name_ar: string; name_fr: string
 }
 
 const uses = ['sport', 'calls', 'music', 'travel', 'work', 'battery', 'compact'] as const satisfies AdminProduct['uses']
-const specFields = ['label_ar', 'label_fr', 'label_en', 'value_ar', 'value_fr', 'value_en'] as const
+const specFields = ['label_fr', 'label_en', 'value_fr', 'value_en'] as const
 
 function ProductForm({ product }: { product?: AdminProduct }) {
   const { a, name } = useAdmin()
@@ -196,10 +195,8 @@ function ProductForm({ product }: { product?: AdminProduct }) {
     if (!product) void navigate(`/admin/products/${data.id}`, { replace: true })
   })
   const specLabels = {
-    label_ar: a.specLabelAr,
     label_fr: a.specLabelFr,
     label_en: a.specLabelEn,
-    value_ar: a.specValueAr,
     value_fr: a.specValueFr,
     value_en: a.specValueEn,
   }
@@ -213,7 +210,7 @@ function ProductForm({ product }: { product?: AdminProduct }) {
         Object.fromEntries(specFields.map((field) => [field, text(data, `spec-${key}-${field}`)])),
       ),
     }
-    for (const field of ['name_ar', 'name_fr', 'name_en', 'slug', 'category_id', 'description_ar', 'description_fr', 'description_en', 'box_contents_ar', 'box_contents_fr', 'box_contents_en', 'warranty_months', 'price', 'old_price', 'cost_price']) {
+    for (const field of ['name_fr', 'name_en', 'slug', 'category_id', 'description_fr', 'description_en', 'box_contents_fr', 'box_contents_en', 'warranty_months', 'price', 'old_price', 'cost_price']) {
       body[field] = text(data, field)
     }
     if (!product) body.stock = text(data, 'stock') ?? 0
@@ -271,10 +268,8 @@ function ProductForm({ product }: { product?: AdminProduct }) {
                   ))}
                 </div>
               </fieldset>
-              <Area label={a.descriptionAr} name="description_ar" dir="rtl" lang="ar" maxLength={5000} defaultValue={product?.description_ar ?? ''} />
               <Area label={a.descriptionFr} name="description_fr" dir="ltr" lang="fr" maxLength={5000} defaultValue={product?.description_fr ?? ''} />
               <Area label={a.descriptionEn} name="description_en" dir="ltr" lang="en" maxLength={5000} defaultValue={product?.description_en ?? ''} />
-              <Area label={a.boxAr} name="box_contents_ar" dir="rtl" lang="ar" maxLength={2000} defaultValue={product?.box_contents_ar ?? ''} />
               <Area label={a.boxFr} name="box_contents_fr" dir="ltr" lang="fr" maxLength={2000} defaultValue={product?.box_contents_fr ?? ''} />
               <Area label={a.boxEn} name="box_contents_en" dir="ltr" lang="en" maxLength={2000} defaultValue={product?.box_contents_en ?? ''} />
               <h2 className="text-lg">{a.specs}</h2>
@@ -286,7 +281,7 @@ function ProductForm({ product }: { product?: AdminProduct }) {
                       key={field}
                       label={specLabels[field]}
                       name={`spec-${spec.key}-${field}`}
-                      dir={field.endsWith('ar') ? 'rtl' : 'ltr'}
+                      dir="ltr"
                       required={!field.endsWith('en')}
                       maxLength={255}
                       defaultValue={spec[field] ?? ''}
@@ -304,7 +299,7 @@ function ProductForm({ product }: { product?: AdminProduct }) {
                   onClick={() =>
                     setSpecs([
                       ...specs,
-                      { key: Math.max(-1, ...specs.map((spec) => spec.key)) + 1, label_ar: '', label_fr: '', label_en: '', value_ar: '', value_fr: '', value_en: '' },
+                      { key: Math.max(-1, ...specs.map((spec) => spec.key)) + 1, label_fr: '', label_en: '', value_fr: '', value_en: '' },
                     ])
                   }
                 >

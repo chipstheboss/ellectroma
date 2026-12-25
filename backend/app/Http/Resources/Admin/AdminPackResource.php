@@ -17,11 +17,9 @@ class AdminPackResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name_ar' => $this->name_ar,
             'name_fr' => $this->name_fr,
             'name_en' => $this->name_en,
             'slug' => $this->slug,
-            'description_ar' => $this->description_ar,
             'description_fr' => $this->description_fr,
             'description_en' => $this->description_en,
             'image' => ImageService::url($this->image),
@@ -31,7 +29,6 @@ class AdminPackResource extends JsonResource
             'available_quantity' => $this->availableQuantity(),
             'items' => $this->items->map(fn ($item) => [
                 'product_id' => $item->product_id,
-                'name_ar' => $item->product->name_ar,
                 'name_fr' => $item->product->name_fr,
                 'quantity' => $item->quantity,
             ]),

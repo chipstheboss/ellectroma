@@ -75,7 +75,7 @@ class OrderTest extends TestCase
 
         $item = Order::sole()->items->sole();
         $this->assertSame('199.90', $item->unit_price);
-        $this->assertSame('منتج تجريبي', $item->name);
+        $this->assertSame('Produit de test', $item->name);
     }
 
     public function test_the_response_hides_costs_and_personal_details(): void
@@ -242,7 +242,7 @@ class OrderTest extends TestCase
 
     public function test_errors_use_the_requested_language(): void
     {
-        $this->order(['phone' => ''])->assertJsonPath('errors.phone.0', 'حقل رقم الهاتف مطلوب.');
+        $this->order(['phone' => ''])->assertJsonPath('errors.phone.0', 'Le champ téléphone est obligatoire.');
         $this->withHeader('Accept-Language', 'fr');
         $this->order(['phone' => ''])->assertJsonPath('errors.phone.0', 'Le champ téléphone est obligatoire.');
     }

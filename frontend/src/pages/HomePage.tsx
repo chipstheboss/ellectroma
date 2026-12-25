@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { categoriesQuery, packsQuery, productsQuery, reviewsQuery } from '../api/queries'
 import { Picture } from '../components/Art'
 import { GridSkeleton, PackCard, ProductCard, ProductGrid, ReviewCard } from '../components/Cards'
+import { HeadsetColors } from '../components/HeadsetColors'
 import { Marquee, RisingText } from '../components/Motion'
 import { ProductShelf } from '../components/ProductShelf'
 import { LoadError, PageMeta, Price, Section, Skeleton, Text } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { business } from '../config/business'
 import { followPointer } from '../followPointer'
+import { COLORED_PRODUCT, headsetFilter, type HeadsetColor } from '../headset'
 import { useLocale } from '../i18n'
 
 export function HomePage() {
@@ -26,6 +28,8 @@ export function HomePage() {
   const news = newest.data?.data ?? []
   // Keep the same choice as PageService.php, which preloads this photo.
   const hero = products.find((product) => product.in_stock) ?? products[0]
+  const [color, setColor] = useState<HeadsetColor>('blue')
+  const hasColors = hero?.slug === COLORED_PRODUCT
   const isLoading = sold.isPending || (!hasSales && newest.isPending)
   const seeAll = (
     <Link className="link inline-flex min-h-11 items-center" to={to('/products')}>
@@ -54,6 +58,7 @@ export function HomePage() {
                 <Price className="text-2xl lg:text-3xl" amount={hero.price} old={hero.old_price} />
               </div>
             )}
+            {hasColors && <HeadsetColors value={color} onChange={setColor} />}
             <Link
               className="group btn btn-primary px-4 sm:px-5 lg:min-h-14 lg:px-10 lg:text-lg"
               to={to(hero ? `/product/${hero.slug}` : '/products')}
@@ -84,7 +89,7 @@ export function HomePage() {
               hero && (
                 <Picture
                   eager
-                  className="relative aspect-square mix-blend-multiply md:aspect-auto md:h-full"
+                  className={`relative aspect-square mix-blend-multiply md:aspect-auto md:h-full ${hasColors ? headsetFilter[color] : ''}`}
                   src={hero.images[0]?.url}
                   small={hero.images[0]?.small_url}
                   sizes="(min-width: 1024px) 480px, (min-width: 768px) 352px, 44vw"

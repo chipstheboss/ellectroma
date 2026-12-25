@@ -16,15 +16,12 @@ class AdminProductResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name_ar' => $this->name_ar,
             'name_fr' => $this->name_fr,
             'name_en' => $this->name_en,
             'slug' => $this->slug,
             'category_id' => $this->category_id,
-            'description_ar' => $this->description_ar,
             'description_fr' => $this->description_fr,
             'description_en' => $this->description_en,
-            'box_contents_ar' => $this->box_contents_ar,
             'box_contents_fr' => $this->box_contents_fr,
             'box_contents_en' => $this->box_contents_en,
             'specs' => $this->specs,

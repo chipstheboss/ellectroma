@@ -2,7 +2,7 @@ openapi: "3.1.0"
 info:
   title: Ellectroma API
   version: "1.0.0"
-  description: "Cash-on-delivery store for Morocco. Amounts are in MAD, sent as text with two decimals.\nPublic answers are in Arabic, or in French when Accept-Language asks for it. They never contain costs or stock counts."
+  description: "Cash-on-delivery store for Morocco. Amounts are in MAD, sent as text with two decimals.\nPublic answers are in French, or in English when Accept-Language asks for it. Admin messages are in French or Arabic. They never contain costs or stock counts."
 servers: [{url: "http://localhost:8000/api/v1", description: Local development}]
 security: [{session: []}]
 tags:
@@ -246,6 +246,31 @@ paths:
         "409": {$ref: "#/components/responses/Conflict"}
         "422": {$ref: "#/components/responses/Invalid"}
         "429": {$ref: "#/components/responses/TooMany"}
+  /orders/track:
+    post:
+      tags: [Store]
+      operationId: trackOrder
+      summary: Follow an order with its number and the phone number it was placed with
+      security: []
+      description: "A wrong number and a wrong phone give the same 404.\nLimits: 10 requests a minute per address and 20 an hour per order number."
+      parameters: [{$ref: "#/components/parameters/AcceptLanguage"}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [number, phone]
+              properties: {number: {type: string, maxLength: 32}, phone: {type: string}}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/TrackedOrder"}}}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
   "/review-links/{token}":
     get:
       tags: [Store]
@@ -390,6 +415,42 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "403": {$ref: "#/components/responses/Forbidden"}
         "422": {$ref: "#/components/responses/Invalid"}
+  /admin/reports:
+    get:
+      tags: [Admin]
+      operationId: adminReport
+      summary: Get the sales report for orders placed between two dates
+      description: Three years at most. Compared with the same number of days just before.
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}, required: true}
+        - {name: to, in: query, schema: {type: string, format: date}, required: true}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Report"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /admin/reports/export:
+    get:
+      tags: [Admin]
+      operationId: adminExportReport
+      summary: Download one table of the sales report as CSV
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}, required: true}
+        - {name: to, in: query, schema: {type: string, format: date}, required: true}
+        - {name: table, in: query, schema: {type: string, enum: [timeline, items, cities]}, required: true}
+      responses:
+        "200":
+          description: "UTF-8, separated by semicolons. Contains costs."
+          content: {text/csv: {schema: {type: string}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
   /admin/categories:
     get:
       tags: [Admin]
@@ -416,7 +477,7 @@ paths:
         content:
           application/json:
             schema:
-              allOf: [{$ref: "#/components/schemas/CategoryInput"}, {type: object, required: [name_ar, name_fr, slug]}]
+              allOf: [{$ref: "#/components/schemas/CategoryInput"}, {type: object, required: [name_fr, slug]}]
       responses:
         "201":
           description: Created
@@ -527,7 +588,7 @@ paths:
             schema:
               allOf:
                 - {$ref: "#/components/schemas/ProductInput"}
-                - {type: object, required: [category_id, name_ar, name_fr, slug, price, cost_price]}
+                - {type: object, required: [category_id, name_fr, slug, price, cost_price]}
       responses:
         "201":
           description: Created
@@ -631,7 +692,7 @@ paths:
             schema:
               allOf:
                 - {$ref: "#/components/schemas/PackInput"}
-                - {type: object, required: [name_ar, name_fr, slug, price, items]}
+                - {type: object, required: [name_fr, slug, price, items]}
       responses:
         "201":
           description: Created
@@ -720,7 +781,7 @@ paths:
             schema:
               allOf:
                 - {$ref: "#/components/schemas/CityInput"}
-                - {type: object, required: [name_ar, name_fr, delivery_fee, delivery_cost]}
+                - {type: object, required: [name_fr, delivery_fee, delivery_cost]}
       responses:
         "201":
           description: Created
@@ -1143,7 +1204,7 @@ paths:
       description: The link is only shown in this response. Creating another one replaces an unused link.
       requestBody:
         content:
-          application/json: {schema: {type: object, properties: {locale: {type: string, enum: [ar, fr, en], default: ar}}}}
+          application/json: {schema: {type: object, properties: {locale: {type: string, enum: [fr, en], default: fr}}}}
       responses:
         "201":
           description: Created
@@ -1205,7 +1266,6 @@ paths:
                   type: string
                   format: binary
                   description: "JPG, PNG or WebP. At most 5 MB and 4000 x 4000 pixels."
-                alt_ar: {type: [string, "null"]}
                 alt_fr: {type: [string, "null"]}
                 alt_en: {type: [string, "null"]}
                 position: {type: integer, minimum: 0}
@@ -1240,7 +1300,6 @@ paths:
             schema:
               type: object
               properties:
-                alt_ar: {type: [string, "null"]}
                 alt_fr: {type: [string, "null"]}
                 alt_en: {type: [string, "null"]}
                 position: {type: integer, minimum: 0}
@@ -1337,7 +1396,7 @@ paths:
 components:
   securitySchemes: {session: {type: apiKey, in: cookie, name: ellectroma-session, description: Set by /admin/login}}
   parameters:
-    AcceptLanguage: {name: Accept-Language, in: header, schema: {type: string, enum: [ar, fr, en], default: ar}}
+    AcceptLanguage: {name: Accept-Language, in: header, schema: {type: string, enum: [fr, en], default: fr}}
     Xsrf:
       name: X-XSRF-TOKEN
       in: header
@@ -1535,6 +1594,19 @@ components:
         subtotal: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         total: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
+    TrackedOrder:
+      allOf:
+        - {$ref: "#/components/schemas/Order"}
+        - type: object
+          required: [history]
+          properties:
+            history:
+              type: array
+              description: Oldest first
+              items:
+                type: object
+                required: [status, at]
+                properties: {status: {$ref: "#/components/schemas/OrderStatus"}, at: {type: string, format: date-time}}
     AdminUser:
       type: object
       required: [name, email]
@@ -1543,7 +1615,6 @@ components:
       type: object
       properties:
         id: {type: integer}
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         slug: {type: string}
@@ -1553,18 +1624,16 @@ components:
     CategoryInput:
       type: object
       properties:
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         slug: {type: string}
         position: {type: integer, minimum: 0}
     AdminProductImage:
       type: object
-      required: [id, url, alt_ar, alt_fr, alt_en, position]
+      required: [id, url, alt_fr, alt_en, position]
       properties:
         id: {type: integer}
         url: {type: string, format: uri}
-        alt_ar: {type: [string, "null"]}
         alt_fr: {type: [string, "null"]}
         alt_en: {type: [string, "null"]}
         position: {type: integer}
@@ -1573,26 +1642,21 @@ components:
       properties:
         id: {type: integer}
         category_id: {type: integer}
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         slug: {type: string}
-        description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
         description_en: {type: [string, "null"]}
-        box_contents_ar: {type: [string, "null"]}
         box_contents_fr: {type: [string, "null"]}
         box_contents_en: {type: [string, "null"]}
         specs:
           type: array
           items:
             type: object
-            required: [label_ar, label_fr, value_ar, value_fr]
+            required: [label_fr, value_fr]
             properties:
-              label_ar: {type: string}
               label_fr: {type: string}
               label_en: {type: [string, "null"]}
-              value_ar: {type: string}
               value_fr: {type: string}
               value_en: {type: [string, "null"]}
         uses: {type: array, items: {$ref: "#/components/schemas/ProductUse"}}
@@ -1610,26 +1674,21 @@ components:
       type: object
       properties:
         category_id: {type: integer}
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         slug: {type: string}
-        description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
         description_en: {type: [string, "null"]}
-        box_contents_ar: {type: [string, "null"]}
         box_contents_fr: {type: [string, "null"]}
         box_contents_en: {type: [string, "null"]}
         specs:
           type: array
           items:
             type: object
-            required: [label_ar, label_fr, value_ar, value_fr]
+            required: [label_fr, value_fr]
             properties:
-              label_ar: {type: string}
               label_fr: {type: string}
               label_en: {type: [string, "null"]}
-              value_ar: {type: string}
               value_fr: {type: string}
               value_en: {type: [string, "null"]}
         uses: {type: array, items: {$ref: "#/components/schemas/ProductUse"}}
@@ -1643,11 +1702,9 @@ components:
       type: object
       properties:
         id: {type: integer}
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         slug: {type: string}
-        description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
         description_en: {type: [string, "null"]}
         image: {type: [string, "null"], format: uri}
@@ -1661,17 +1718,14 @@ components:
             type: object
             properties:
               product_id: {type: integer}
-              name_ar: {type: string}
               name_fr: {type: string}
               quantity: {type: integer}
     PackInput:
       type: object
       properties:
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         slug: {type: string}
-        description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
         description_en: {type: [string, "null"]}
         price: {type: number, minimum: 0, multipleOf: 0.01}
@@ -1687,10 +1741,9 @@ components:
             properties: {product_id: {type: integer}, quantity: {type: integer, minimum: 1, maximum: 100}}
     AdminCity:
       type: object
-      required: [id, name_ar, name_fr, name_en, delivery_fee, delivery_cost, active]
+      required: [id, name_fr, name_en, delivery_fee, delivery_cost, active]
       properties:
         id: {type: integer}
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
@@ -1699,7 +1752,6 @@ components:
     CityInput:
       type: object
       properties:
-        name_ar: {type: string}
         name_fr: {type: string}
         name_en: {type: [string, "null"]}
         delivery_fee: {type: number, minimum: 0, multipleOf: 0.01}
@@ -1729,7 +1781,7 @@ components:
         from_store: {type: boolean}
         approved: {type: boolean}
         hidden_reason: {type: [string, "null"], enum: [spam, abuse, null]}
-        product: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
+        product: {type: object, properties: {id: {type: integer}, name_fr: {type: string}}}
         order_number: {type: string}
         created_at: {type: string, format: date-time}
     AdminOrder:
@@ -1739,7 +1791,7 @@ components:
         number: {type: string}
         customer_name: {type: string}
         phone: {type: string}
-        city: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
+        city: {type: object, properties: {id: {type: integer}, name_fr: {type: string}}}
         address: {type: string}
         subtotal: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
@@ -1773,8 +1825,124 @@ components:
         reviewable_products:
           type: array
           description: Delivered products without a review. Only sent for a single order
-          items: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
+          items: {type: object, properties: {id: {type: integer}, name_fr: {type: string}}}
         created_at: {type: string, format: date-time}
+    ReportMoney:
+      type: object
+      description: "An amount in MAD, the same for the previous period, and the change in percent"
+      required: [value, previous, change]
+      properties:
+        value: {type: [string, "null"], pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+        previous: {type: [string, "null"], pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+        change: {type: [number, "null"]}
+    ReportCount:
+      type: object
+      description: "A count, the same for the previous period, and the change in percent"
+      required: [value, previous, change]
+      properties:
+        value: {type: integer}
+        previous: {type: integer}
+        change: {type: [number, "null"]}
+    ReportRate:
+      type: object
+      description: "A percentage, the same for the previous period, and the change in points"
+      required: [value, previous, change]
+      properties:
+        value: {type: [number, "null"]}
+        previous: {type: [number, "null"]}
+        change: {type: [number, "null"]}
+    Report:
+      type: object
+      required: [from, to, previous_from, previous_to, orders_open, summary, unit, timeline, weekdays, steps, cities, items, categories]
+      properties:
+        from: {type: string, format: date}
+        to: {type: string, format: date}
+        previous_from: {type: string, format: date}
+        previous_to: {type: string, format: date}
+        orders_open: {type: integer, description: "Orders not yet delivered, refused or returned"}
+        summary:
+          type: object
+          required: [revenue, profit, orders, delivered, average_order, profit_margin, confirmation_rate, delivery_rate, ad_spend, ad_cost_per_delivery]
+          properties:
+            revenue: {$ref: "#/components/schemas/ReportMoney"}
+            profit: {$ref: "#/components/schemas/ReportMoney"}
+            orders: {$ref: "#/components/schemas/ReportCount"}
+            delivered: {$ref: "#/components/schemas/ReportCount"}
+            average_order: {$ref: "#/components/schemas/ReportMoney"}
+            profit_margin: {$ref: "#/components/schemas/ReportRate"}
+            confirmation_rate: {$ref: "#/components/schemas/ReportRate"}
+            delivery_rate: {$ref: "#/components/schemas/ReportRate"}
+            ad_spend: {$ref: "#/components/schemas/ReportMoney"}
+            ad_cost_per_delivery: {$ref: "#/components/schemas/ReportMoney"}
+        unit: {type: string, enum: [day, week, month], description: "Up to 31 days by day, up to 183 by week, then by month"}
+        timeline:
+          type: array
+          description: Every day, week or month of the period, by the date orders were placed
+          items:
+            type: object
+            required: [from, to, orders, delivered, revenue, profit]
+            properties:
+              from: {type: string, format: date}
+              to: {type: string, format: date}
+              orders: {type: integer}
+              delivered: {type: integer}
+              revenue: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              profit: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+        weekdays:
+          type: array
+          description: Orders placed on each weekday, 1 is Monday
+          items: {type: object, required: [day, orders], properties: {day: {type: integer}, orders: {type: integer}}}
+        steps:
+          type: array
+          description: Orders that reached each step, with their percentage of all orders
+          items:
+            type: object
+            required: [step, orders, rate]
+            properties:
+              step: {type: string, enum: [placed, confirmed, shipped, delivered]}
+              orders: {type: integer}
+              rate: {type: [number, "null"]}
+        cities:
+          type: array
+          items:
+            type: object
+            required: [id, name_fr, orders, delivered, delivery_rate, revenue]
+            properties:
+              id: {type: integer}
+              name_fr: {type: string}
+              orders: {type: integer}
+              delivered: {type: integer}
+              delivery_rate: {type: [number, "null"]}
+              revenue: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+        items:
+          type: array
+          description: Products and packs sold in delivered orders, without delivery fees
+          items:
+            type: object
+            required: [type, id, name_fr, units, sales, cost, margin, margin_rate]
+            properties:
+              type: {type: string, enum: [product, pack]}
+              id: {type: integer}
+              name_fr: {type: string}
+              units: {type: integer}
+              sales: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              margin: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              margin_rate: {type: [number, "null"]}
+        categories:
+          type: array
+          description: The same sales by category. Packs are one group, without a category.
+          items:
+            type: object
+            required: [id, name_fr, units, sales, cost, margin, margin_rate]
+            properties:
+              id: {type: [integer, "null"]}
+              name_fr: {type: [string, "null"]}
+              units: {type: integer}
+              sales: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              margin: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"]}
+              margin_rate: {type: [number, "null"]}
     Statistics:
       type: object
       required:
@@ -1824,12 +1992,12 @@ components:
           description: Up to five, by units delivered, including units sold in packs
           items:
             type: object
-            required: [id, name_ar, name_fr, units]
-            properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}, units: {type: integer}}
+            required: [id, name_fr, units]
+            properties: {id: {type: integer}, name_fr: {type: string}, units: {type: integer}}
         best_cities:
           type: array
           description: Up to five, by delivered revenue
           items:
             type: object
-            required: [id, name_ar, name_fr, orders, revenue]
-            properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}, orders: {type: integer}, revenue: {type: string}}
+            required: [id, name_fr, orders, revenue]
+            properties: {id: {type: integer}, name_fr: {type: string}, orders: {type: integer}, revenue: {type: string}}

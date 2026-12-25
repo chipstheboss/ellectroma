@@ -22,7 +22,7 @@ class CatalogService
             ->when($filters['category'] ?? null, fn ($q, $slug) => $q->whereRelation('category', 'slug', $slug))
             ->when($filters['q'] ?? null, function ($q, $term) {
                 $like = '%'.addcslashes($term, '\\%_').'%';
-                $q->where(fn ($q) => $q->whereLike('name_ar', $like)->orWhereLike('name_fr', $like)->orWhereLike('name_en', $like));
+                $q->where(fn ($q) => $q->whereLike('name_fr', $like)->orWhereLike('name_en', $like));
             })
             ->when(isset($filters['min_price']), fn ($q) => $q->where('price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn ($q) => $q->where('price', '<=', $filters['max_price']))

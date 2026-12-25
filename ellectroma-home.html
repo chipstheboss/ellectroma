@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ellectroma</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F1F3D;--navy2:#1B3A6B;--mint:#77E4C8;--teal:#1FA6A0;--soft:#F1FBF8;--line:#DCE5EE;--text:#3B4A66;--r:14px;--shadow:0 6px 22px rgba(15,31,61,.10)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:400 16px/1.6 Poppins,system-ui,sans-serif;color:var(--text);background:#fff;overflow-x:hidden}
+a{color:inherit;text-decoration:none}ul{list-style:none;padding:0}button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1200px;margin:auto;padding:0 24px}
+h1,h2,h3{color:var(--navy);line-height:1.2;text-wrap:balance}
+h2{font-size:clamp(28px,4.2vw,40px);text-align:center;margin-bottom:32px}
+section{padding:56px 0}
+.btn{display:inline-block;background:var(--navy);color:#fff;font-weight:700;border:0;border-radius:8px;padding:13px 30px;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--navy2)}
+.center{text-align:center;margin-top:32px}
+/* bars */
+.announce{background:var(--navy);color:#fff;text-align:center;padding:12px 16px}
+header{position:sticky;top:0;z-index:20;background:#fff;box-shadow:0 1px 0 var(--line)}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:76px}
+.logo{font-weight:800;font-size:26px;color:var(--navy);letter-spacing:-.5px}.logo b{color:var(--teal)}
+.icons{display:flex;gap:4px;justify-content:flex-end}
+.ic{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--navy);cursor:pointer}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#menu{display:none;border-top:1px solid var(--line);padding:10px 0}#menu.open{display:block}
+#menu a{display:block;padding:10px 0;font-weight:500;color:var(--navy)}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:0;background:linear-gradient(180deg,#3CC4B4 0%,#1B7C8C 45%,var(--navy) 100%)}
+.words{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;pointer-events:none;direction:ltr}
+.words .track{font-weight:800;font-size:clamp(70px,12vw,150px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.24)}
+.words .track span{padding-right:.5em}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center;min-height:440px}
+.hero h1{color:#fff;font-size:clamp(32px,5.2vw,60px);font-weight:800;text-transform:uppercase}
+.hero p{color:#fff;margin:14px 0 26px;max-width:42ch}
+.ghost{display:inline-block;border:1.5px solid #fff;color:#fff;padding:12px 28px;font-weight:500;transition:.2s}
+.ghost:hover{background:#fff;color:var(--navy)}
+.float{position:relative;height:380px}.float svg{position:absolute;filter:drop-shadow(0 16px 20px rgba(0,0,0,.3));animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px)}}
+/* moving text */
+.track{display:flex;width:max-content;white-space:nowrap;animation:slide var(--t,40s) linear infinite}
+.track.back{animation-direction:reverse}
+@keyframes slide{to{transform:translateX(-50%)}}
+.ticker{background:var(--navy);color:#fff;overflow:hidden;padding:12px 0;direction:ltr;font-size:18px}
+.ticker .track span{padding:0 44px}
+.ticker:hover .track{animation-play-state:paused}
+.wave{display:block;width:100%;height:34px;overflow:hidden}.wave.up{transform:scaleY(-1);margin-bottom:-1px}
+.wave g{animation:slideW 12s linear infinite}.wave g:nth-child(2){animation-duration:8s}.wave g:nth-child(3){animation-duration:17s}
+@keyframes slideW{to{transform:translateX(-1200px)}}
+/* categories */
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:46px 32px;padding-top:14px}
+.cat{position:relative;border-radius:var(--r);height:150px;padding:20px;display:flex;align-items:flex-end;color:#fff;font-weight:700;font-size:clamp(18px,2.3vw,26px);line-height:1.2;box-shadow:var(--shadow);transition:transform .25s}
+.cat span{max-width:58%;position:relative;z-index:1}
+.cat:hover{transform:translateY(-4px)}.cat svg{position:absolute;inset-inline-end:14px;bottom:8px;height:172px;width:auto;transition:transform .25s}
+.cat:hover svg{transform:scale(1.06) rotate(-3deg)}
+/* banner */
+.banner{background:radial-gradient(circle at 20% 30%,#2FB3B0,#14506F 55%,var(--navy));padding:34px 0;color:#fff}
+.banner .wrap{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;justify-items:center;gap:20px}
+.banner h2{color:#fff;margin-bottom:18px}.banner svg.p{height:230px}
+.feats{border:1.5px solid var(--mint);border-radius:22px;padding:16px 22px;display:grid;gap:10px;box-shadow:0 0 24px rgba(119,228,200,.3)}
+.feats li::before{content:"✓";color:var(--mint);font-weight:700;margin-inline-end:10px}
+/* products */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.grid.three{grid-template-columns:repeat(3,1fr)}
+.card{border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);background:#fff;text-align:center;display:flex;flex-direction:column;transition:transform .25s}
+.card:hover{transform:translateY(-5px)}
+.pic{position:relative;background:linear-gradient(150deg,var(--soft),#DDEBF3);aspect-ratio:1;display:grid;place-items:center}
+.pic svg{height:68%;width:80%}
+.save{position:absolute;bottom:12px;inset-inline-start:0;background:var(--teal);background:#0B6E73;color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-start-end-radius:7px;border-end-end-radius:7px}
+.info{padding:18px 14px 22px;display:grid;gap:6px;flex:1;align-content:start}.info h3{font-size:17px}
+.price{font-weight:700;color:var(--navy);font-size:18px}.price s{font-size:14px;color:#66738A;font-weight:500;margin-inline-start:6px}
+/* promos */
+.promos{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.promo{border-radius:var(--r);background:linear-gradient(100deg,#41C6B7,#1A4E86);color:#fff;padding:26px;display:flex;align-items:center;gap:18px;min-height:190px}
+.promo:last-child{flex-direction:row-reverse;background:linear-gradient(260deg,#41C6B7,#1A4E86)}
+.promo svg{height:185px;flex:none;margin:-34px 0}.promo h3{color:#fff;font-size:24px}.promo p{font-size:14px;margin:6px 0 12px}
+.pill{display:inline-block;background:var(--navy);border-radius:9px;padding:6px 18px;font-weight:700}
+/* parallax title */
+.para{position:relative;height:340px;overflow:hidden;display:grid;place-items:center;padding:0}
+.para strong{position:absolute;font-size:clamp(46px,10.5vw,130px);font-weight:800;color:var(--navy);line-height:1;text-align:center;will-change:transform}
+.para svg{position:relative;height:300px;will-change:transform}
+/* feature */
+.feature{background:radial-gradient(circle at 50% 40%,#8FF0DA,#2A9FA8 45%,#174A7C);display:grid;place-items:center;min-height:500px;position:relative}
+.feature>svg{position:absolute;height:430px;top:14px}
+.box{position:relative;background:#fff;border-radius:28px;padding:36px 34px;text-align:center;margin-top:210px;width:min(460px,90%)}
+.box h2{margin:0}.box p{margin:8px 0 20px}
+/* reviews */
+#avis{background:var(--soft)}
+.revs{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.rev{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.rev header{all:unset;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--mint);display:grid;place-items:center;font-weight:700}
+.rev strong{display:block;color:var(--navy);line-height:1.3}.rev small{color:#5A6780}
+.stars{color:#B87400;letter-spacing:2px}
+form.leave{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);max-width:680px;margin:40px auto 0;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.leave h3,.leave .full{grid-column:1/-1}
+.leave label{display:grid;gap:5px;font-weight:500;font-size:14px;color:var(--navy)}
+.leave input,.leave textarea{border:1px solid #8A98AE;border-radius:8px;padding:11px 12px;width:100%}
+.rate{border:0;padding:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center}
+.rate legend{font-weight:500;font-size:14px;color:var(--navy)}
+.rate input{position:absolute;opacity:0;width:1px}.rate label{font-size:32px;line-height:1;color:#B9C3D1;cursor:pointer;padding:2px}
+.rate input:checked~label,.rate label:hover,.rate label:hover~label{color:#E09A00}
+.rate input:focus-visible+label{outline:3px solid var(--teal)}
+/* footer */
+footer{background:var(--navy);color:#fff;padding:52px 0 0}
+.fcols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+footer h3{color:#fff;font-size:18px;margin-bottom:12px}footer .logo{color:#fff}footer .logo b{color:var(--mint)}
+footer li a{display:inline-block;padding:5px 0;color:#D6E0EE}footer li a:hover{color:var(--mint);text-decoration:underline}
+.copy{border-top:1px solid rgba(255,255,255,.16);margin-top:40px;padding:20px;text-align:center;font-size:14px}
+.wa{position:fixed;bottom:18px;inset-inline-end:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#1FAF55;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.wa svg{width:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.grid.three,.revs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}.grid.three>*,.revs>*{flex:0 0 72%;scroll-snap-align:start}.fcols{grid-template-columns:1fr 1fr}.promos{grid-template-columns:1fr;gap:44px}}
+@media(max-width:640px){.wrap{padding:0 16px}section{padding:42px 0}.hero{padding:0}.hero .wrap{grid-template-columns:1fr;padding-top:34px}.float{height:230px}.float svg{scale:.62;transform-origin:center;margin-top:-50px}
+.cats{gap:34px 14px}.cat{height:138px;padding:12px;font-size:16px}.cat span{max-width:100%}.cat svg{height:96px;inset-inline-end:6px;bottom:auto;top:-14px}
+.grid{gap:14px}.info h3{font-size:15px}.banner .wrap{grid-template-columns:1fr}.banner svg.p:last-child{display:none}.banner svg.p{height:170px}
+.para{height:250px}.para svg{height:210px}.feature{min-height:430px}.feature>svg{height:330px}.box{margin-top:160px;padding:26px 20px}.promo svg{height:140px}form.leave{grid-template-columns:1fr;padding:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3A4E73"/><stop offset="1" stop-color="#0B1730"/></linearGradient>
+<linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#B9C9D8"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#A6F5E0"/><stop offset="1" stop-color="#2BA79C"/></linearGradient>
+<symbol id="buds" viewBox="0 0 200 200"><g transform="rotate(-14 62 60)"><rect x="52" y="50" width="20" height="58" rx="10" fill="url(#d)"/><circle cx="60" cy="46" r="26" fill="url(#d)"/><circle cx="52" cy="44" r="11" fill="#77E4C8"/></g><g transform="rotate(14 138 60)"><rect x="128" y="50" width="20" height="58" rx="10" fill="url(#d)"/><circle cx="140" cy="46" r="26" fill="url(#d)"/><circle cx="148" cy="44" r="11" fill="#77E4C8"/></g><rect x="30" y="106" width="140" height="80" rx="34" fill="url(#l)"/><path d="M30 134h140" stroke="#8FA3B8" stroke-width="2"/><circle cx="100" cy="154" r="4" fill="#1FA6A0"/></symbol>
+<symbol id="head" viewBox="0 0 200 200"><path d="M38 118C30 10 170 10 162 118" fill="none" stroke="url(#d)" stroke-width="15" stroke-linecap="round"/><path d="M58 66C78 34 122 34 142 66" fill="none" stroke="#77E4C8" stroke-width="7" stroke-linecap="round"/><rect x="18" y="98" width="48" height="82" rx="24" fill="url(#l)"/><rect x="134" y="98" width="48" height="82" rx="24" fill="url(#l)"/><rect x="54" y="106" width="17" height="66" rx="8" fill="url(#d)"/><rect x="129" y="106" width="17" height="66" rx="8" fill="url(#d)"/></symbol>
+<symbol id="watch" viewBox="0 0 200 200"><path d="M68 4h64l8 52H60zM60 144h80l-8 52H68z" fill="url(#m)"/><rect x="44" y="44" width="112" height="112" rx="56" fill="url(#l)"/><circle cx="100" cy="100" r="47" fill="#0B1730"/><rect x="155" y="90" width="9" height="20" rx="4" fill="#8FA3B8"/><circle cx="100" cy="100" r="37" fill="none" stroke="#24406E" stroke-width="6"/><path d="M100 63a37 37 0 1 1-35 49" fill="none" stroke="#77E4C8" stroke-width="6" stroke-linecap="round"/><text x="100" y="109" fill="#fff" font-size="25" font-weight="700" text-anchor="middle" font-family="Poppins,sans-serif">10:09</text></symbol>
+<symbol id="bank" viewBox="0 0 200 200"><g transform="rotate(10 100 100)"><rect x="52" y="14" width="96" height="172" rx="20" fill="url(#d)"/><circle cx="100" cy="84" r="31" fill="none" stroke="#77E4C8" stroke-width="5"/><path d="M104 64 88 88h11l-4 17 17-25h-11z" fill="#77E4C8"/><rect x="78" y="164" width="44" height="7" rx="3" fill="#8FA3B8"/><g fill="#fff"><circle cx="82" cy="140" r="4"/><circle cx="94" cy="140" r="4"/><circle cx="106" cy="140" r="4"/><circle cx="118" cy="140" r="4" opacity=".35"/></g></g></symbol>
+<symbol id="pack" viewBox="0 0 200 200"><use href="#bank" x="-6" y="4" width="118" height="118"/><use href="#watch" x="92" y="0" width="108" height="108"/><use href="#buds" x="42" y="82" width="118" height="118"/></symbol>
+</defs></svg>
+
+<div class="announce"><strong>Paiement à la livraison</strong> partout au Maroc</div>
+<header><div class="wrap">
+ <div class="head">
+  <button class="ic" id="burger" style="margin-inline-start:-10px" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <a class="logo" href="#top">ellectr<b>o</b>ma</a>
+  <div class="icons"><a class="ic" href="#produits" aria-label="Recherche"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7"/><path d="m16 16 5 5"/></svg></a><a class="ic" href="#produits" aria-label="Panier"><svg viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></svg></a></div>
+ </div>
+ <nav id="menu"><a href="#categories">Catégories</a><a href="#packs">Packs</a><a href="#produits">Produits</a><a href="#avis">Avis clients</a><a href="#pied">Contact</a></nav>
+</div></header>
+
+<main id="top">
+<section class="hero">
+ <div class="words" aria-hidden="true">
+  <div class="track" data-v="40" data-w="ÉCOUTEURS|CASQUES|MONTRES"></div>
+  <div class="track back" data-v="30" data-w="ELLECTROMA|POWER BANK|PACKS"></div>
+  <div class="track" data-v="50" data-w="SON|STYLE|ÉNERGIE|AUTONOMIE"></div>
+ </div>
+ <div class="wrap"><div><h1>Votre téléphone mérite le meilleur</h1><p>Écouteurs, casques, montres et batteries, livrés chez vous et payés à la réception.</p><a class="ghost" href="#produits">Voir les produits</a></div>
+ <div class="float" aria-hidden="true"><svg width="230" height="230" style="right:0;top:0"><use href="#head"/></svg><svg width="170" height="170" style="left:0;top:20px;animation-delay:-2s"><use href="#buds"/></svg><svg width="180" height="180" style="left:40px;bottom:0;animation-delay:-4s"><use href="#watch"/></svg><svg width="170" height="170" style="right:10px;bottom:0;animation-delay:-3s"><use href="#bank"/></svg></div></div>
+</section>
+<div class="ticker"><div class="track" data-w="Livraison partout au Maroc|Paiement à la livraison|Commande confirmée sur WhatsApp"></div></div>
+<div data-wave></div>
+
+<section id="categories"><div class="wrap"><h2>Catégories</h2><div class="cats">
+ <a class="cat" href="#produits" style="background:linear-gradient(100deg,#12386F,#1FA6C4)"><span>Écouteurs sans fil&nbsp;→</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#buds"/></svg></a>
+ <a class="cat" href="#produits" style="background:linear-gradient(100deg,#8A2C94,#6A63E8)"><span>Casques audio&nbsp;→</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#head"/></svg></a>
+ <a class="cat" href="#produits" style="background:linear-gradient(100deg,#B4480C,#E9A21B)"><span>Montres connectées →</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#watch"/></svg></a>
+ <a class="cat" href="#produits" style="background:linear-gradient(100deg,#1E7A2E,#8CCB2F)"><span>Batteries externes&nbsp;→</span><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bank"/></svg></a>
+</div></div></section>
+
+<div data-wave="up"></div>
+<section class="banner"><div class="wrap"><svg class="p" viewBox="0 0 200 200" aria-hidden="true"><use href="#buds"/></svg><div><h2>Écouteurs sans fil</h2><ul class="feats"><li>Connexion Bluetooth</li><li>Boîtier de charge</li><li>Micro intégré</li></ul></div><svg class="p" viewBox="0 0 200 200" aria-hidden="true"><use href="#head"/></svg></div></section>
+<div class="ticker"><div class="track" data-w="Écouteurs|Promo|Casques|Promo|Montres|Promo|Power Bank|Promo"></div></div>
+<div data-wave></div>
+
+<section id="packs"><div class="wrap"><h2>Les packs</h2><div class="grid three" data-list="packs"></div><p class="center"><a class="btn" href="#packs">Tout afficher</a></p></div></section>
+
+<section><div class="wrap promos">
+ <a class="promo" href="#produits"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#watch"/></svg><div><h3>Montre connectée</h3><p>Vos appels et vos pas, au poignet.</p><span class="pill">Voir l’offre</span></div></a>
+ <a class="promo" href="#produits"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#bank"/></svg><div><h3>Power bank</h3><p>De la batterie pour toute la journée.</p><span class="pill">Voir l’offre</span></div></a>
+</div></section>
+
+<section class="para"><strong data-speed=".22">Montres connectées</strong><svg viewBox="0 0 200 200" data-speed="-.08" aria-hidden="true"><use href="#watch"/></svg></section>
+<section id="produits"><div class="wrap"><h2>Nos produits</h2><div class="grid" data-list="products"></div></div></section>
+
+<section class="feature"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#head"/></svg><div class="box"><h2>Casque audio</h2><p>Un son ample, un confort qui dure.</p><a class="btn" href="#produits">Commander maintenant</a></div></section>
+
+<section id="avis"><div class="wrap"><h2>Commentaires de nos clients</h2><div class="revs" data-list="reviews"></div>
+ <form class="leave"><h3>Laisser un commentaire</h3>
+ <label>Nom<input name="n" required autocomplete="name"></label><label>Ville<input name="c" required></label>
+ <fieldset class="rate full"><legend>Votre note</legend><input type="radio" name="r" id="r5" value="5" required><label for="r5" aria-label="5 étoiles">★</label><input type="radio" name="r" id="r4" value="4"><label for="r4" aria-label="4 étoiles">★</label><input type="radio" name="r" id="r3" value="3"><label for="r3" aria-label="3 étoiles">★</label><input type="radio" name="r" id="r2" value="2"><label for="r2" aria-label="2 étoiles">★</label><input type="radio" name="r" id="r1" value="1"><label for="r1" aria-label="1 étoile">★</label></fieldset>
+ <label class="full">Commentaire<textarea name="t" rows="4" required maxlength="500"></textarea></label>
+ <div class="full"><button class="btn">Envoyer</button> <span role="status" id="st"></span></div></form>
+</div></section>
+</main>
+
+<footer id="pied"><div class="wrap fcols">
+ <div><a class="logo" href="#top">ellectr<b>o</b>ma</a><p style="margin-top:10px;color:#D6E0EE">Accessoires électroniques livrés partout au Maroc.</p></div>
+ <nav aria-label="Liens rapides"><h3>Liens rapides</h3><ul><li><a href="#top">Accueil</a></li><li><a href="#produits">Tous les produits</a></li><li><a href="#packs">Packs</a></li><li><a href="#avis">Avis clients</a></li></ul></nav>
+ <nav aria-label="Catégories"><h3>Catégories</h3><ul><li><a href="#categories">Écouteurs</a></li><li><a href="#categories">Casques</a></li><li><a href="#categories">Montres</a></li><li><a href="#categories">Power banks</a></li></ul></nav>
+ <nav aria-label="Aide"><h3>Aide</h3><ul><li><a href="#pied">Livraison</a></li><li><a href="#pied">Retours</a></li><li><a href="#pied">FAQ</a></li><li><a href="#pied">Contact</a></li><li><a href="#pied">Conditions de vente</a></li><li><a href="#pied">Confidentialité</a></li></ul></nav>
+</div><div class="copy">© 2026 Ellectroma</div></footer>
+<a class="wa" href="#pied" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.300-4A8.500 8.500 0 1 1 8.300 19z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l.5-2-2-1-1 1c-1-.5-1.500-1-2-2l1-1-1-2z"/></svg></a>
+
+<script>
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* Moving text: one group is repeated until it is wider than the screen, then doubled. -50% then loops with no jump. */
+$$('.track').forEach(t=>{const w=t.dataset.w.split('|');const group=Array(Math.ceil((t.closest('.words')?5:16)/w.length)).fill(w).flat().map(x=>`<span>${x}</span>`).join('');
+ t.innerHTML=group;const c=document.createElement('div');c.style.display='flex';c.innerHTML=group;c.setAttribute('aria-hidden','true');const a=document.createElement('div');a.style.display='flex';a.innerHTML=group;t.replaceChildren(a,c);
+ /* same speed at every size: seconds = distance / pixels per second */
+ const set=()=>t.style.setProperty('--t',t.offsetWidth/2/(t.dataset.v||60)+'s');set();document.fonts.ready.then(set)});
+/* Waves */
+$$('[data-wave]').forEach(d=>{d.outerHTML=`<svg class="wave ${d.dataset.wave}" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true">${[[.3,'translate(0 7)'],[.5,'translate(0 3)'],[1,'']].map(([o,t])=>`<g><path transform="${t}" fill="#0F1F3D" opacity="${o}" d="M0 -8V14C200 30 400 30 600 14S1000 -2 1200 14C1400 30 1600 30 1800 14S2200 -2 2400 14V-8Z"/></g>`).join('')}</svg>`});
+/* Sample data: replaced by the API */
+const packs=[['Pack duo','pack',299,360],['Pack sport','pack',549,640],['Pack énergie','pack',249,299]];
+const products=[['Écouteurs sans fil','buds',149,199],['Casque audio','head',199,249],['Montre connectée','watch',399,499],['Batterie externe 10 000 mAh','bank',199,259]];
+const card=([n,i,p,o])=>`<a class="card" href="#produits"><div class="pic"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#${i}"/></svg><span class="save">−${Math.round((1-p/o)*100)}%</span></div><div class="info"><h3>${n}</h3><div class="price">${p} DH<s>${o} DH</s></div></div></a>`;
+const L=n=>document.querySelector(`[data-list=${n}]`);
+L('packs').innerHTML=packs.map(card).join('');L('products').innerHTML=products.map(card).join('');
+L('reviews').innerHTML=[1,2,3].map(n=>`<article class="rev"><header><span class="av">${n}</span><div><strong>Nom du client</strong><small>Ville · produit acheté</small></div></header><div class="stars" aria-hidden="true">★★★★★</div><p>Exemple : le vrai commentaire du client s’affichera ici.</p></article>`).join('');
+/* Menu, review form */
+burger.onclick=()=>burger.setAttribute('aria-expanded',menu.classList.toggle('open'));
+$$('#menu a').forEach(a=>a.onclick=()=>{menu.classList.remove('open');burger.setAttribute('aria-expanded',false)});
+document.querySelector('.leave').onsubmit=e=>{e.preventDefault();e.target.reset();st.textContent='Merci ! Votre commentaire sera publié après validation.'};
+/* Parallax title */
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const els=$$('[data-speed]'),f=()=>{const r=document.querySelector('.para').getBoundingClientRect(),d=r.top+r.height/2-innerHeight/2;if(Math.abs(d)<innerHeight)els.forEach(e=>e.style.transform=`translateY(${d*e.dataset.speed}px)`)};addEventListener('scroll',()=>requestAnimationFrame(f),{passive:true});f()}
+</script>
+</body></html>

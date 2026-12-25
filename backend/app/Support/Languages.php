@@ -2,8 +2,12 @@
 
 namespace App\Support;
 
-/** The store's languages, the default one first. The admin itself is in Arabic and French. */
+/** The first language of each list is the default. */
 final class Languages
 {
-    public const ALL = ['ar', 'fr', 'en'];
+    /** The store's languages. */
+    public const ALL = ['fr', 'en'];
+
+    /** The admin's own screens and messages. */
+    public const ADMIN = ['fr', 'ar'];
 }

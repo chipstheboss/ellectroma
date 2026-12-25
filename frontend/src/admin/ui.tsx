@@ -14,7 +14,7 @@ import { Link } from 'react-router'
 import { ApiError } from '../api/client'
 import { LoadError, Notice, Skeleton } from '../components/ui'
 import { useSend, type OrderStatus, type Send } from './api'
-import { useFilters } from './helpers'
+import { useFilters, usePeriod } from './helpers'
 import { fill, useAdmin } from './text'
 
 export function Page({
@@ -386,5 +386,94 @@ export function Tip({ name, text }: { name: string; text: string }) {
         {text}
       </span>
     </span>
+  )
+}
+
+/** The period buttons and dates. Everything below them on the page follows. */
+export function PeriodFilter() {
+  const { a, day } = useAdmin()
+  const { set } = useFilters()
+  const { from, to, now, presets, preset } = usePeriod()
+  return (
+    <>
+      <Tabs
+        label={a.period}
+        value={preset}
+        options={(Object.keys(presets) as (keyof typeof presets)[]).map((key) => [key, a[key]])}
+        onChange={(key) => set({ from: presets[key], to: now })}
+      />
+      <div className="my-3 grid grid-cols-2 gap-3 sm:max-w-md">
+        <label className="text-sm font-medium text-navy">
+          {a.from}
+          <input type="date" className="field mt-1 px-3" value={from} max={to} onChange={(event) => event.target.value && set({ from: event.target.value, to: event.target.value > to ? event.target.value : to })} />
+        </label>
+        <label className="text-sm font-medium text-navy">
+          {a.to}
+          <input type="date" className="field mt-1 px-3" value={to} min={from} onChange={(event) => event.target.value && set({ from: event.target.value < from ? event.target.value : from, to: event.target.value })} />
+        </label>
+      </div>
+      <p className="mb-4 text-sm">{fill(a.periodNote, { from: day(from), to: day(to) })}</p>
+    </>
+  )
+}
+
+export function Tile({
+  name,
+  tip,
+  value,
+  className = '',
+  children,
+}: {
+  name: string
+  tip: string
+  value?: string
+  className?: string
+  children?: ReactNode
+}) {
+  return (
+    <section className={`card relative p-4 ${className}`}>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className="text-sm font-medium">{name}</h2>
+        <Tip name={name} text={tip} />
+      </div>
+      {children ?? <p className="mt-1 text-xl font-semibold text-navy sm:text-2xl">{value}</p>}
+    </section>
+  )
+}
+
+/** One measure, so one colour. Every bar shows its value in writing. */
+export function Ranking({
+  name,
+  tip,
+  rows,
+  empty,
+}: {
+  name: string
+  tip: string
+  rows: { id: number | string; label: string; size: number; value: string; detail?: string }[]
+  empty?: string
+}) {
+  const { a } = useAdmin()
+  const largest = Math.max(...rows.map((row) => row.size), 1)
+  return (
+    <section className="card relative p-4">
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <h2 className="text-lg">{name}</h2>
+        <Tip name={name} text={tip} />
+      </div>
+      {rows.length === 0 && <p>{empty ?? a.nothingDelivered}</p>}
+      <ol className="flex flex-col gap-4">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 break-words">{row.label}</span>
+              <span className="shrink-0 font-semibold text-navy">{row.value}</span>
+            </div>
+            <div aria-hidden="true" className="mt-1.5 h-2 rounded-e bg-navy" style={{ width: `${Math.max(1, (row.size / largest) * 100)}%` }} />
+            {row.detail && <p className="mt-1 text-sm">{row.detail}</p>}
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

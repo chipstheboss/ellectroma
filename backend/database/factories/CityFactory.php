@@ -12,7 +12,6 @@ class CityFactory extends Factory
     public function definition(): array
     {
         return [
-            'name_ar' => 'مدينة '.fake()->unique()->numberBetween(1, 1_000_000),
             'name_fr' => 'Ville '.fake()->unique()->numberBetween(1, 1_000_000),
             'delivery_fee' => 30,
             'delivery_cost' => 25,

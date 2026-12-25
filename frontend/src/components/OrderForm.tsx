@@ -7,16 +7,13 @@ import { saveLastOrder } from '../cart/lastOrder'
 import type { Line } from '../cart/useCartLines'
 import { cents, useLocale } from '../i18n'
 import { contentId, useStoreEvent } from '../pixels'
+import { isPhone } from '../phone'
 import { CityField } from './CityField'
 import { Equalizer } from './Motion'
 import { Quantity } from './ui'
 
 type Field = 'name' | 'phone' | 'city_id' | 'address'
 const fields: Field[] = ['name', 'phone', 'city_id', 'address']
-
-/** Same rule as the API: 05, 06, 07 or +212. */
-const isPhone = (phone: string) =>
-  /^(0|\+212)[567]\d{8}$/.test(phone.replace(/[\s.\-()]+/g, ''))
 
 const newKey = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>

@@ -39,7 +39,7 @@ compose up -d --wait --wait-timeout 180 || {
 
 step "Checking the store"
 # From inside the containers, so this works before the domain is connected.
-for path in /up /api/v1/health /ar /sitemap.xml; do
+for path in /up /api/v1/health /fr /sitemap.xml; do
   compose exec -T web wget -q -O /dev/null --header "Host: $(value SITE_DOMAIN)" "http://127.0.0.1:8081$path" \
     || fail "$path does not answer correctly."
   echo "OK $path"

@@ -14,6 +14,7 @@ import { useCart } from '../cart/cart'
 import { cartPanel } from '../cart/panel'
 import { fill, languages, LocaleContext, locales, useLocale, type Locale } from '../i18n'
 import { usePageViews } from '../pixels'
+import { setDark, useDark } from '../theme'
 import { CartPanel } from './CartPanel'
 import { ConsentBanner } from './ConsentBanner'
 import { GuideButton } from './GuideButton'
@@ -30,9 +31,14 @@ export function Layout({ locale }: { locale: Locale }) {
 
   usePageViews(pathname)
 
+  const dark = useDark()
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+  }, [dark])
+
   useLayoutEffect(() => {
     document.documentElement.lang = locale
-    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
+    document.documentElement.dir = 'ltr'
   }, [locale])
 
   // Tell keyboard and screen reader users that the page changed.
@@ -179,6 +185,7 @@ function Header() {
           </button>
         </form>
         {languageLinks('hidden sm:block')}
+        <DarkButton className="btn-icon max-sm:hidden" />
         <button
           ref={searchButton}
           type="button"
@@ -251,7 +258,9 @@ function Header() {
         className="absolute inset-x-0 top-full border-y border-line bg-white shadow-lift lg:hidden"
       >
         <div className="shell py-3">
-          <NavList links={links} />
+          <NavList links={[...links, { to: to('/track'), label: t.trackTitle }]} />
+          {/* No room for it in the bar of a phone. */}
+          <DarkButton withText className="flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-navy hover:bg-mint-soft sm:hidden" />
           {languageLinks('sm:hidden')}
         </div>
       </nav>
@@ -270,6 +279,40 @@ function Header() {
         </ul>
       </nav>
     </header>
+  )
+}
+
+function DarkButton({ withText = false, className }: { withText?: boolean; className: string }) {
+  const { t } = useLocale()
+  const dark = useDark()
+  return (
+    <button
+      type="button"
+      aria-pressed={dark}
+      aria-label={t.darkMode}
+      title={t.darkMode}
+      onClick={() => setDark(!dark)}
+      className={className}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="size-6 fill-none stroke-current"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {dark ? (
+          <>
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400" />
+          </>
+        ) : (
+          <path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z" />
+        )}
+      </svg>
+      {withText && t.darkMode}
+    </button>
   )
 }
 
@@ -319,10 +362,13 @@ function Footer({ hasOrderBar }: { hasOrderBar: boolean }) {
     },
     {
       title: t.help,
-      links: (['contact', 'delivery', 'returns', 'privacy', 'terms'] as const).map((page) => ({
-        to: to(`/${page}`),
-        label: t[page],
-      })),
+      links: [
+        { to: to('/track'), label: t.trackTitle },
+        ...(['contact', 'delivery', 'returns', 'privacy', 'terms'] as const).map((page) => ({
+          to: to(`/${page}`),
+          label: t[page],
+        })),
+      ],
     },
   ]
   return (

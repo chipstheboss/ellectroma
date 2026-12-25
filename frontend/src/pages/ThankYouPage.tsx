@@ -16,8 +16,8 @@ export function ThankYouPage() {
       <div className="shell">
         <PageMeta title={t.noOrder} noindex />
         <Notice icon="empty" level="h1" title={t.noOrder} text={t.noOrderText}>
-          <Link className="btn btn-primary" to={to('/contact')}>
-            {t.contact}
+          <Link className="btn btn-primary" to={to('/track')}>
+            {t.trackTitle}
           </Link>
         </Notice>
       </div>
@@ -61,6 +61,9 @@ export function ThankYouPage() {
           className="btn btn-primary"
           message={`${t.orderNumber}: ${order.number}`}
         />
+        <Link className="btn btn-secondary" to={to('/track')}>
+          {t.trackTitle}
+        </Link>
         <Link className="btn btn-secondary" to={to()}>
           {t.backHome}
         </Link>

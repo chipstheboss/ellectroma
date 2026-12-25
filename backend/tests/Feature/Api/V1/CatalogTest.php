@@ -45,19 +45,22 @@ class CatalogTest extends TestCase
 
     public function test_responses_contain_one_language(): void
     {
-        $product = Product::factory()->create(['description_ar' => 'وصف']);
+        $product = Product::factory()->create(['name_en' => 'Test product', 'description_fr' => 'Texte']);
 
         $this->getJson("/api/v1/products/{$product->slug}")
-            ->assertJsonPath('data.name', 'منتج تجريبي')->assertJsonPath('data.description', 'وصف');
-        $this->getJson("/api/v1/products/{$product->slug}", ['Accept-Language' => 'fr'])
-            ->assertJsonPath('data.name', 'Produit de test')->assertJsonPath('data.description', null);
+            ->assertJsonPath('data.name', 'Produit de test')->assertJsonPath('data.description', 'Texte');
+        $this->getJson("/api/v1/products/{$product->slug}", ['Accept-Language' => 'en'])
+            ->assertJsonPath('data.name', 'Test product')->assertJsonPath('data.description', null);
+        // The store has no Arabic: French is the default.
+        $this->getJson("/api/v1/products/{$product->slug}", ['Accept-Language' => 'ar'])
+            ->assertHeader('Content-Language', 'fr')->assertJsonPath('data.name', 'Produit de test');
     }
 
     public function test_products_can_be_filtered_searched_sorted_and_paged(): void
     {
         $category = Category::factory()->create(['slug' => 'earbuds']);
         Product::factory()->for($category)->create(['slug' => 'a', 'name_fr' => 'Casque pliable', 'price' => 100, 'cost_price' => 1, 'stock' => 0]);
-        Product::factory()->for($category)->create(['slug' => 'b', 'name_ar' => 'ساعة', 'price' => 300, 'cost_price' => 1]);
+        Product::factory()->for($category)->create(['slug' => 'b', 'name_fr' => 'Montre ronde', 'price' => 300, 'cost_price' => 1]);
         Product::factory()->create(['slug' => 'c', 'price' => 200, 'cost_price' => 1]);
         Product::factory()->create(['slug' => 'hidden', 'active' => false]);
 
@@ -67,7 +70,7 @@ class CatalogTest extends TestCase
         $this->assertSame(['b', 'c', 'a'], $slugs('sort=price_desc'));
         $this->assertSame(['a', 'b'], $slugs('category=earbuds&sort=price_asc'));
         $this->assertSame(['a'], $slugs('q=casque'));
-        $this->assertSame(['b'], $slugs('q='.urlencode('ساعة')));
+        $this->assertSame(['b'], $slugs('q='.urlencode('ronde')));
         $this->assertSame([], $slugs('q=%25'));
         $this->assertSame(['c'], $slugs('min_price=150&max_price=250'));
         $this->assertSame(['c', 'b'], $slugs('in_stock=1&sort=price_asc'));
@@ -101,7 +104,7 @@ class CatalogTest extends TestCase
 
     public function test_english_uses_its_own_text_and_never_french_descriptions(): void
     {
-        $spec = ['label_ar' => 'أ', 'label_fr' => 'Capacité', 'value_ar' => 'ب', 'value_fr' => 'Grande'];
+        $spec = ['label_fr' => 'Capacité', 'value_fr' => 'Grande'];
         Product::factory()->create(['slug' => 'full', 'name_fr' => 'Casque', 'name_en' => 'Headphones', 'description_fr' => 'Bon', 'description_en' => 'Good',
             'specs' => [[...$spec, 'label_en' => 'Capacity', 'value_en' => 'Large'], $spec]]);
         Product::factory()->create(['slug' => 'partial', 'name_fr' => 'Batterie', 'description_fr' => 'Fine', 'specs' => [$spec]]);
@@ -121,7 +124,7 @@ class CatalogTest extends TestCase
     {
         $keys = fn (string $language, string $file) => array_keys(Arr::dot(require lang_path("{$language}/{$file}.php")));
         foreach (['api', 'export', 'pages', 'validation'] as $file) {
-            foreach (Languages::ALL as $language) {
+            foreach ($file === 'pages' ? Languages::ALL : [...Languages::ALL, ...Languages::ADMIN] as $language) {
                 $this->assertEqualsCanonicalizing($keys('fr', $file), $keys($language, $file), "{$language}/{$file}");
             }
         }

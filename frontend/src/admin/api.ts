@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { ApiError, baseUrl } from '../api/client'
 import type { Page, Params } from '../api/queries'
 import type { components } from '../api/schema'
-import type { Locale } from '../i18n'
+import type { AdminLocale } from './text'
 
 /** The API always sends every field of these resources. */
 type Full<T> = T extends (infer Item)[]
@@ -20,12 +20,13 @@ export type AdminOrder = Full<Schemas['AdminOrder']>
 export type AdminReview = Full<Schemas['AdminReview']>
 export type AdminAdSpend = Full<Schemas['AdminAdSpend']>
 export type Statistics = Full<Schemas['Statistics']>
+export type Report = Full<Schemas['Report']>
 export type OrderStatus = Schemas['OrderStatus']
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'
 type Path = `/${string}`
 
-const locale = () => document.documentElement.lang as Locale
+const locale = () => document.documentElement.lang as AdminLocale
 
 const csrfToken = () => {
   const cookie = /(?:^|; )XSRF-TOKEN=([^;]+)/.exec(document.cookie)
@@ -149,5 +150,13 @@ export const useStatistics = (from: string, to: string) =>
           signal,
         )
       ).data,
+    placeholderData: keepPreviousData,
+  })
+
+export const useReport = (from: string, to: string) =>
+  useQuery({
+    queryKey: ['admin', 'reports', from, to],
+    queryFn: async ({ signal }) =>
+      (await send<{ data: Report }>('GET', `/admin/reports${queryString({ from, to })}`, undefined, signal)).data,
     placeholderData: keepPreviousData,
   })

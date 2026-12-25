@@ -33,9 +33,9 @@ class ManageTest extends TestCase
     public function test_manage_products(): void
     {
         $data = [
-            'category_id' => Category::factory()->create()->id, 'name_ar' => 'منتج', 'name_fr' => 'Produit', 'slug' => 'produit',
+            'category_id' => Category::factory()->create()->id, 'name_fr' => 'Produit', 'slug' => 'produit',
             'price' => 200, 'old_price' => 250, 'cost_price' => 90.5, 'stock' => 4, 'active' => true,
-            'specs' => [['label_ar' => 'أ', 'label_fr' => 'A', 'value_ar' => 'ب', 'value_fr' => 'B']],
+            'specs' => [['label_fr' => 'A', 'value_fr' => 'B']],
         ];
         $id = $this->postJson('/api/v1/admin/products', $data)->assertCreated()
             ->assertJsonPath('data.cost_price', '90.50')->assertJsonPath('data.stock', 4)->json('data.id');
@@ -93,7 +93,7 @@ class ManageTest extends TestCase
     {
         [$a, $b] = Product::factory(2)->create(['stock' => 5]);
         $id = $this->postJson('/api/v1/admin/packs', [
-            'name_ar' => 'حزمة', 'name_fr' => 'Pack', 'slug' => 'pack', 'price' => 300,
+            'name_fr' => 'Pack', 'slug' => 'pack', 'price' => 300,
             'items' => [['product_id' => $a->id, 'quantity' => 2], ['product_id' => $b->id, 'quantity' => 1]],
         ])->assertCreated()->assertJsonPath('data.available_quantity', 2)->json('data.id');
 
@@ -107,12 +107,12 @@ class ManageTest extends TestCase
 
     public function test_manage_categories_cities_and_ad_spend(): void
     {
-        $id = $this->postJson('/api/v1/admin/categories', ['name_ar' => 'أ', 'name_fr' => 'A', 'slug' => 'a'])->assertCreated()->json('data.id');
+        $id = $this->postJson('/api/v1/admin/categories', ['name_fr' => 'A', 'slug' => 'a'])->assertCreated()->json('data.id');
         $this->putJson("/api/v1/admin/categories/{$id}", ['slug' => 'a', 'position' => 3])->assertOk()->assertJsonPath('data.position', 3);
         Product::factory()->create(['category_id' => $id]);
         $this->deleteJson("/api/v1/admin/categories/{$id}")->assertConflict();
 
-        $id = $this->postJson('/api/v1/admin/cities', ['name_ar' => 'أ', 'name_fr' => 'A', 'delivery_fee' => 30, 'delivery_cost' => 20])
+        $id = $this->postJson('/api/v1/admin/cities', ['name_fr' => 'A', 'delivery_fee' => 30, 'delivery_cost' => 20])
             ->assertCreated()->assertJsonPath('data.active', true)->json('data.id');
         $this->patchJson("/api/v1/admin/cities/{$id}", ['delivery_cost' => 25])->assertJsonPath('data.delivery_cost', '25.00');
         $this->deleteJson("/api/v1/admin/cities/{$id}")->assertNoContent();
@@ -314,8 +314,8 @@ class ManageTest extends TestCase
         $this->getJson('/api/v1/admin/statistics?from=2026-12-10&to=2026-12-10')->assertOk()
             ->assertJsonPath('data.orders_total', 4)->assertJsonPath('data.orders_by_status.refused', 2)
             ->assertJsonPath('data.confirmation_rate', 66.7)
-            ->assertJsonPath('data.best_products', [['id' => $product->id, 'name_ar' => $product->name_ar, 'name_fr' => $product->name_fr, 'units' => 3]])
-            ->assertJsonPath('data.best_cities', [['id' => $city->id, 'name_ar' => $city->name_ar, 'name_fr' => $city->name_fr, 'orders' => 1, 'revenue' => '230.00']])
+            ->assertJsonPath('data.best_products', [['id' => $product->id, 'name_fr' => $product->name_fr, 'units' => 3]])
+            ->assertJsonPath('data.best_cities', [['id' => $city->id, 'name_fr' => $city->name_fr, 'orders' => 1, 'revenue' => '230.00']])
             ->assertJsonPath('data.delivery_rate', 50)->assertJsonPath('data.revenue', '230.00')
             ->assertJsonPath('data.product_cost', '80.00')->assertJsonPath('data.delivery_cost', '50.00')
             ->assertJsonPath('data.ad_spend', '15.50')->assertJsonPath('data.profit', '84.50');

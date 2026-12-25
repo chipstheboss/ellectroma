@@ -1,12 +1,10 @@
-import type { Messages } from './ar'
-
-export const fr: Messages = {
+export const fr = {
   siteName: 'Ellectroma',
   tagline: 'De l’électronique simple au quotidien, payée à la livraison.',
   currency: 'DH',
   skip: 'Aller au contenu',
   language: 'Langue',
-  languages: { ar: 'Arabe', fr: 'Français', en: 'Anglais' },
+  languages: { fr: 'Français', en: 'Anglais' },
   menu: 'Menu',
   mainNav: 'Navigation principale',
   home: 'Accueil',
@@ -32,6 +30,9 @@ export const fr: Messages = {
 
   heroTitle: 'Choisissez l’utile, payez à la livraison',
   heroText: 'Le prix et les frais de livraison s’affichent avant de confirmer.',
+  darkMode: 'Mode sombre',
+  color: 'Couleur',
+  colors: { blue: 'Bleu', black: 'Noir', green: 'Vert' },
   announcements: [
     'Paiement en espèces à la livraison',
     'Aucun paiement en ligne',
@@ -229,6 +230,34 @@ export const fr: Messages = {
   noOrder: 'Aucune commande récente sur cet appareil',
   noOrderText: 'Si vous avez déjà commandé, contactez-nous avec votre numéro de téléphone.',
 
+  trackTitle: 'Suivre ma commande',
+  trackText: 'Entrez le numéro reçu après la commande et le téléphone utilisé pour commander.',
+  trackNumberHint: 'Par exemple EL-261225-ABC234',
+  trackSubmit: 'Voir ma commande',
+  errNumber: 'Indiquez le numéro de votre commande.',
+  trackNone: 'Aucune commande ne correspond à ce numéro et à ce téléphone. Vérifiez les deux, ou écrivez-nous.',
+  trackSteps: 'Étapes de la commande',
+  trackAnother: 'Suivre une autre commande',
+  trackUpcoming: 'En attente',
+  trackStatus: {
+    new: 'Commande enregistrée',
+    confirmed: 'Commande confirmée',
+    refused: 'Commande annulée',
+    shipped: 'Commande expédiée',
+    out_for_delivery: 'En cours de livraison',
+    delivered: 'Commande livrée',
+    returned: 'Commande retournée',
+  },
+  trackNext: {
+    new: 'Nous allons vous appeler pour la confirmer.',
+    confirmed: 'Nous préparons votre colis.',
+    refused: 'Rien ne sera livré et vous n’avez rien à payer.',
+    shipped: 'Votre colis est en route.',
+    out_for_delivery: 'Préparez {amount} en espèces.',
+    delivered: 'Merci pour votre commande.',
+    returned: 'Nous avons enregistré le retour.',
+  },
+
   contact: 'Contact',
   delivery: 'Livraison',
   returns: 'Retours',
@@ -250,3 +279,5 @@ export const fr: Messages = {
   reviewInvalid: 'Ce lien n’est plus valide',
   reviewInvalidText: 'Il a peut-être déjà servi. Contactez-nous si vous avez besoin d’aide.',
 }
+
+export type Messages = typeof fr

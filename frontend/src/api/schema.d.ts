@@ -195,6 +195,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/track": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow an order with its number and the phone number it was placed with
+         * @description A wrong number and a wrong phone give the same 404.
+         *     Limits: 10 requests a minute per address and 20 an hour per order number.
+         */
+        post: operations["trackOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review-links/{token}": {
         parameters: {
             query?: never;
@@ -315,6 +336,43 @@ export interface paths {
         };
         /** Get figures for orders placed between two dates */
         get: operations["statistics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the sales report for orders placed between two dates
+         * @description Three years at most. Compared with the same number of days just before.
+         */
+        get: operations["adminReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download one table of the sales report as CSV */
+        get: operations["adminExportReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1000,6 +1058,14 @@ export interface components {
              */
             total: string;
         };
+        TrackedOrder: components["schemas"]["Order"] & {
+            /** @description Oldest first */
+            history: {
+                status: components["schemas"]["OrderStatus"];
+                /** Format: date-time */
+                at: string;
+            }[];
+        };
         AdminUser: {
             name: string;
             /** Format: email */
@@ -1007,7 +1073,6 @@ export interface components {
         };
         AdminCategory: {
             id?: number;
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             slug?: string;
@@ -1017,7 +1082,6 @@ export interface components {
             products_count?: number;
         };
         CategoryInput: {
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             slug?: string;
@@ -1027,7 +1091,6 @@ export interface components {
             id: number;
             /** Format: uri */
             url: string;
-            alt_ar: string | null;
             alt_fr: string | null;
             alt_en: string | null;
             position: number;
@@ -1035,21 +1098,16 @@ export interface components {
         AdminProduct: {
             id?: number;
             category_id?: number;
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             slug?: string;
-            description_ar?: string | null;
             description_fr?: string | null;
             description_en?: string | null;
-            box_contents_ar?: string | null;
             box_contents_fr?: string | null;
             box_contents_en?: string | null;
             specs?: {
-                label_ar: string;
                 label_fr: string;
                 label_en?: string | null;
-                value_ar: string;
                 value_fr: string;
                 value_en?: string | null;
             }[];
@@ -1079,21 +1137,16 @@ export interface components {
         };
         ProductInput: {
             category_id?: number;
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             slug?: string;
-            description_ar?: string | null;
             description_fr?: string | null;
             description_en?: string | null;
-            box_contents_ar?: string | null;
             box_contents_fr?: string | null;
             box_contents_en?: string | null;
             specs?: {
-                label_ar: string;
                 label_fr: string;
                 label_en?: string | null;
-                value_ar: string;
                 value_fr: string;
                 value_en?: string | null;
             }[];
@@ -1109,11 +1162,9 @@ export interface components {
         };
         AdminPack: {
             id?: number;
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             slug?: string;
-            description_ar?: string | null;
             description_fr?: string | null;
             description_en?: string | null;
             /** Format: uri */
@@ -1129,17 +1180,14 @@ export interface components {
             available_quantity?: number;
             items?: {
                 product_id?: number;
-                name_ar?: string;
                 name_fr?: string;
                 quantity?: number;
             }[];
         };
         PackInput: {
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             slug?: string;
-            description_ar?: string | null;
             description_fr?: string | null;
             description_en?: string | null;
             price?: number;
@@ -1153,7 +1201,6 @@ export interface components {
         };
         AdminCity: {
             id: number;
-            name_ar: string;
             name_fr: string;
             name_en: string | null;
             /**
@@ -1169,7 +1216,6 @@ export interface components {
             active: boolean;
         };
         CityInput: {
-            name_ar?: string;
             name_fr?: string;
             name_en?: string | null;
             delivery_fee?: number;
@@ -1204,7 +1250,6 @@ export interface components {
             hidden_reason?: "spam" | "abuse" | null;
             product?: {
                 id?: number;
-                name_ar?: string;
                 name_fr?: string;
             };
             order_number?: string;
@@ -1218,7 +1263,6 @@ export interface components {
             phone?: string;
             city?: {
                 id?: number;
-                name_ar?: string;
                 name_fr?: string;
             };
             address?: string;
@@ -1273,11 +1317,121 @@ export interface components {
             /** @description Delivered products without a review. Only sent for a single order */
             reviewable_products?: {
                 id?: number;
-                name_ar?: string;
                 name_fr?: string;
             }[];
             /** Format: date-time */
             created_at?: string;
+        };
+        /** @description An amount in MAD, the same for the previous period, and the change in percent */
+        ReportMoney: {
+            /** @example 199.00 */
+            value: string | null;
+            /** @example 199.00 */
+            previous: string | null;
+            change: number | null;
+        };
+        /** @description A count, the same for the previous period, and the change in percent */
+        ReportCount: {
+            value: number;
+            previous: number;
+            change: number | null;
+        };
+        /** @description A percentage, the same for the previous period, and the change in points */
+        ReportRate: {
+            value: number | null;
+            previous: number | null;
+            change: number | null;
+        };
+        Report: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date */
+            previous_from: string;
+            /** Format: date */
+            previous_to: string;
+            /** @description Orders not yet delivered, refused or returned */
+            orders_open: number;
+            summary: {
+                revenue: components["schemas"]["ReportMoney"];
+                profit: components["schemas"]["ReportMoney"];
+                orders: components["schemas"]["ReportCount"];
+                delivered: components["schemas"]["ReportCount"];
+                average_order: components["schemas"]["ReportMoney"];
+                profit_margin: components["schemas"]["ReportRate"];
+                confirmation_rate: components["schemas"]["ReportRate"];
+                delivery_rate: components["schemas"]["ReportRate"];
+                ad_spend: components["schemas"]["ReportMoney"];
+                ad_cost_per_delivery: components["schemas"]["ReportMoney"];
+            };
+            /**
+             * @description Up to 31 days by day, up to 183 by week, then by month
+             * @enum {string}
+             */
+            unit: "day" | "week" | "month";
+            /** @description Every day, week or month of the period, by the date orders were placed */
+            timeline: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                to: string;
+                orders: number;
+                delivered: number;
+                /** @example 199.00 */
+                revenue: string;
+                /** @example 199.00 */
+                profit: string;
+            }[];
+            /** @description Orders placed on each weekday, 1 is Monday */
+            weekdays: {
+                day: number;
+                orders: number;
+            }[];
+            /** @description Orders that reached each step, with their percentage of all orders */
+            steps: {
+                /** @enum {string} */
+                step: "placed" | "confirmed" | "shipped" | "delivered";
+                orders: number;
+                rate: number | null;
+            }[];
+            cities: {
+                id: number;
+                name_fr: string;
+                orders: number;
+                delivered: number;
+                delivery_rate: number | null;
+                /** @example 199.00 */
+                revenue: string;
+            }[];
+            /** @description Products and packs sold in delivered orders, without delivery fees */
+            items: {
+                /** @enum {string} */
+                type: "product" | "pack";
+                id: number;
+                name_fr: string;
+                units: number;
+                /** @example 199.00 */
+                sales: string;
+                /** @example 199.00 */
+                cost: string;
+                /** @example 199.00 */
+                margin: string;
+                margin_rate: number | null;
+            }[];
+            /** @description The same sales by category. Packs are one group, without a category. */
+            categories: {
+                id: number | null;
+                name_fr: string | null;
+                units: number;
+                /** @example 199.00 */
+                sales: string;
+                /** @example 199.00 */
+                cost: string;
+                /** @example 199.00 */
+                margin: string;
+                margin_rate: number | null;
+            }[];
         };
         Statistics: {
             /** Format: date */
@@ -1320,14 +1474,12 @@ export interface components {
             /** @description Up to five, by units delivered, including units sold in packs */
             best_products: {
                 id: number;
-                name_ar: string;
                 name_fr: string;
                 units: number;
             }[];
             /** @description Up to five, by delivered revenue */
             best_cities: {
                 id: number;
-                name_ar: string;
                 name_fr: string;
                 orders: number;
                 revenue: string;
@@ -1411,7 +1563,7 @@ export interface components {
         };
     };
     parameters: {
-        AcceptLanguage: "ar" | "fr" | "en";
+        AcceptLanguage: "fr" | "en";
         /** @description Decoded value of the XSRF-TOKEN cookie */
         Xsrf: string;
     };
@@ -1769,6 +1921,40 @@ export interface operations {
             429: components["responses"]["TooMany"];
         };
     };
+    trackOrder: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    number: string;
+                    phone: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrackedOrder"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
     getReviewLink: {
         parameters: {
             query?: never;
@@ -1977,6 +2163,63 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             422: components["responses"]["Invalid"];
+        };
+    };
+    adminReport: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Report"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    adminExportReport: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                table: "timeline" | "items" | "cities";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description UTF-8, separated by semicolons. Contains costs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
         };
     };
     adminListCategories: {
@@ -3166,10 +3409,10 @@ export interface operations {
             content: {
                 "application/json": {
                     /**
-                     * @default ar
+                     * @default fr
                      * @enum {string}
                      */
-                    locale?: "ar" | "fr" | "en";
+                    locale?: "fr" | "en";
                 };
             };
         };
@@ -3260,7 +3503,6 @@ export interface operations {
                      * @description JPG, PNG or WebP. At most 5 MB and 4000 x 4000 pixels.
                      */
                     image: string;
-                    alt_ar?: string | null;
                     alt_fr?: string | null;
                     alt_en?: string | null;
                     position?: number;
@@ -3332,7 +3574,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    alt_ar?: string | null;
                     alt_fr?: string | null;
                     alt_en?: string | null;
                     position?: number;

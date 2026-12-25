@@ -36,7 +36,7 @@ export const fr: InfoContent = {
       { title: 'Utilisation', text: ['Confirmer et livrer votre commande, et répondre à vos questions.'] },
       { title: 'Destinataires', text: ['Transporteur : [TO FILL]', 'Hébergement et base de données : [TO FILL]'] },
       { title: 'Durée de conservation', text: ['[TO FILL]'] },
-      { title: 'Stockage sur votre appareil', text: ['Votre navigateur garde le contenu du panier et, jusqu’à la fermeture de l’onglet, le résumé de la dernière commande. Ce résumé ne contient ni nom, ni téléphone, ni adresse.'] },
+      { title: 'Stockage sur votre appareil', text: ['Votre navigateur garde le contenu du panier et, jusqu’à la fermeture de l’onglet, le résumé de la dernière commande. Ce résumé ne contient ni nom, ni téléphone, ni adresse.', 'Si vous choisissez le mode sombre ou clair, il garde aussi ce choix.'] },
       { title: 'Mesure publicitaire', text: ['Elle ne commence que si vous l’acceptez. Meta et TikTok reçoivent alors l’adresse des pages visitées, les produits, le montant et le numéro de commande, et déposent des cookies sur votre appareil.', 'Nous ne leur envoyons ni nom, ni téléphone, ni ville, ni adresse. Vous pouvez changer d’avis sur cette page.'] },
       { title: 'Vos droits', text: ['Pour consulter, corriger ou supprimer vos données : [TO FILL]', 'Numéro de déclaration auprès de la Commission nationale de contrôle de la protection des données à caractère personnel : [TO FILL]'] },
     ],

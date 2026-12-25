@@ -121,7 +121,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
 
-Open <http://localhost:5173>. It goes to `/ar`; French is at `/fr` and English at `/en`.
+Open <http://localhost:5173>. It goes to `/fr`; English is at `/en`. Old `/ar` links open the French page.
 
 The built site always calls the API on its own address, so this file only matters during development.
 
@@ -145,6 +145,7 @@ Create your account with `php artisan admin:create`, then open <http://localhost
 - **Low stock:** a number on Products counts the visible products with 5 units left or fewer. Change the limit with `LOW_STOCK` in `backend/.env`; in production, then run `php artisan optimize`.
 - **Reviews:** they can be published, or hidden as spam or abuse only. Nothing deletes them. **Add a review** records what a real customer told you by phone or WhatsApp: choose their delivered order, and the store shows that you passed it on.
 - **Figures:** Laravel calculates them in `backend/app/Services/StatisticsService.php`. The `?` next to each figure explains its formula, for orders placed in the chosen period.
+- **Sales reports:** `/admin/reports` compares a period with the one before it, shows the trend by day, week or month, and sales by product, category and city. The trend, products and cities can be downloaded as CSV. Three years at most.
 - **Photos:** Laravel saves each one in two sizes for the store and one for link previews, without hidden data such as its location. They need the `SUPABASE_STORAGE_*` values in `backend/.env`.
 
 ## 5. Fill in your business details
@@ -152,8 +153,8 @@ Create your account with `php artisan admin:create`, then open <http://localhost
 The store shows a highlighted `[TO FILL]` wherever a fact is missing. Before opening, search `frontend/src` for `TO FILL` and complete:
 
 - `src/config/business.ts`: WhatsApp number, phone and email. Until the number is set, WhatsApp buttons open the contact page.
-- `src/content/ar.ts`, `fr.ts` and `en.ts`: contact, delivery, returns, privacy and terms. Have the legal pages checked against Moroccan law.
-- `src/i18n/ar.ts`, `fr.ts` and `en.ts`: the common questions on the home page.
+- `src/content/fr.ts` and `en.ts`: contact, delivery, returns, privacy and terms. Have the legal pages checked against Moroccan law.
+- `src/i18n/fr.ts` and `en.ts`: the common questions on the home page.
 
 Product descriptions, box contents, warranty, photos and stock come from the API, not from these files. Products without a photo show a drawing.
 
@@ -195,7 +196,7 @@ npm run build
 
 Laravel serves the store, the admin and the API from one address, such as `https://shop.example`. In the commands below, replace that address with yours.
 
-There are two ways. **With a server (VPS) and Docker**, follow "Put the store online with Docker" at the end. **With ordinary PHP hosting**, continue here.
+There are three ways. **Free, to show and test the store**, follow "Put the store online for free with Render" at the end. **With a server (VPS) and Docker**, follow "Put the store online with Docker". **With ordinary PHP hosting**, continue here.
 
 ### 1. Choose the hosting
 
@@ -311,3 +312,17 @@ docker compose --env-file backend/.env.production -f compose.prod.yaml exec app 
 - `docker compose --env-file backend/.env.production -f compose.prod.yaml logs -f` shows the logs.
 - Old images take space. `docker image prune -a` removes every image on the server that is not in use, including the previous versions.
 - Backups, pixels and search engines work as described above. After changing a setting, run `./deploy.sh` again.
+
+## Put the store online for free with Render
+
+Good for showing and testing the store. The free plan stops the site after 15 minutes without visitors, and the next visitor waits about a minute. Render says not to use it for a real business.
+
+1. Create an account on <https://render.com> with GitHub.
+2. Choose **New**, then **Blueprint**, and select this repository. Render reads `render.yaml`.
+3. Render asks for the database and storage values. Copy each one from `backend/.env`, without the quotes. Type them only in Render, never in a file of the project.
+4. Press **Deploy Blueprint**. The first build takes several minutes. The address is shown at the top of the service's page.
+5. Log in at `/admin` with the account that is already in Supabase, or create one from your computer with `php artisan admin:create`.
+
+- It uses the same Supabase database as your computer: a change made in one shows in the other.
+- Every push to `main` puts the new version online and updates the database.
+- With your own domain: add it in Render under **Custom Domains**, then set `APP_URL` to `https://your-domain` under **Environment**.

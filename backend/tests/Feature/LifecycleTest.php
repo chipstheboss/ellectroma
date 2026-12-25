@@ -19,7 +19,6 @@ class LifecycleTest extends TestCase
 
     private const ORIGIN = ['Origin' => 'http://localhost:5173'];
 
-    #[TestWith(['ar', 'منتج تجريبي'])]
     #[TestWith(['fr', 'Produit de test'])]
     #[TestWith(['en', 'Test product'])]
     public function test_browse_order_confirm_deliver_and_return(string $locale, string $name): void

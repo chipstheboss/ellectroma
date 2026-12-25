@@ -85,7 +85,7 @@ function PackForm({ pack }: { pack?: AdminPack }) {
       path: pack ? `/admin/packs/${pack.id}` : '/admin/packs',
       body: {
         ...Object.fromEntries(
-          ['name_ar', 'name_fr', 'name_en', 'slug', 'description_ar', 'description_fr', 'description_en', 'price', 'old_price'].map((field) => [field, text(data, field)]),
+          ['name_fr', 'name_en', 'slug', 'description_fr', 'description_en', 'price', 'old_price'].map((field) => [field, text(data, field)]),
         ),
         active: data.get('active') === 'on',
         items: items.map(({ key }) => ({
@@ -147,7 +147,6 @@ function PackForm({ pack }: { pack?: AdminPack }) {
                   {a.addItem}
                 </button>
               )}
-              <Area label={a.descriptionAr} name="description_ar" dir="rtl" lang="ar" maxLength={5000} defaultValue={pack?.description_ar ?? ''} />
               <Area label={a.descriptionFr} name="description_fr" dir="ltr" lang="fr" maxLength={5000} defaultValue={pack?.description_fr ?? ''} />
               <Area label={a.descriptionEn} name="description_en" dir="ltr" lang="en" maxLength={5000} defaultValue={pack?.description_en ?? ''} />
             </Form>

@@ -16,6 +16,7 @@ use App\Models\Review;
 use App\Services\OrderExportService;
 use App\Services\OrderService;
 use App\Services\ReviewService;
+use App\Support\Languages;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -132,7 +133,7 @@ class OrderController extends Controller
     {
         Gate::authorize('update', $order);
 
-        $url = $reviews->createLink($order, $request->validated('locale') ?? 'ar');
+        $url = $reviews->createLink($order, $request->validated('locale') ?? Languages::ALL[0]);
 
         return response()->json(['data' => ['url' => $url]], 201);
     }

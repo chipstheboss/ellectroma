@@ -5,13 +5,13 @@ import { useLocale } from '../i18n'
 /**
  * Always in reach while browsing. On the start side on phones, away from the add buttons, and on product
  * and pack pages, away from the order form. Elsewhere on large screens, away from the banner's order button.
- * Hidden where the visitor is ordering, on phones that show the order bar, and behind the consent question.
+ * Hidden where the visitor is ordering or following an order, on phones that show the order bar, and behind the consent question.
  */
 export function GuideButton({ pathname, hasOrderBar }: { pathname: string; hasOrderBar: boolean }) {
   const { t, to } = useLocale()
   const consent = useConsent()
   const [, , section, slug] = pathname.split('/')
-  if (['choose', 'cart', 'checkout', 'thank-you', 'review'].includes(section)) return null
+  if (['choose', 'cart', 'checkout', 'thank-you', 'track', 'review'].includes(section)) return null
   if (hasPixels && consent === null) return null
 
   return (

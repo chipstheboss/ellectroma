@@ -17,7 +17,6 @@ class AdminCategoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'name_ar' => $this->name_ar,
             'name_fr' => $this->name_fr,
             'name_en' => $this->name_en,
             'slug' => $this->slug,

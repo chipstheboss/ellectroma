@@ -20,7 +20,7 @@ class SitemapController extends Controller
     /** Every public page in every language. */
     public function sitemap(): Response
     {
-        $pages = array_fill_keys(['', 'products', 'choose', ...PageService::INFO_PAGES], null);
+        $pages = array_fill_keys(['', 'products', 'choose', 'track', ...PageService::INFO_PAGES], null);
         foreach (Category::orderBy('id')->pluck('slug') as $slug) {
             $pages["category/{$slug}"] = null;
         }

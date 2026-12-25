@@ -25,7 +25,7 @@ export function PageLoader() {
   )
 }
 
-/** A title whose words rise one after the other. Whole words, because Arabic letters are joined. */
+/** A title whose words rise one after the other. Whole words stay together. */
 export function RisingText({ children }: { children: string }) {
   return children.split(' ').map((word, index) => (
     <span key={index}>

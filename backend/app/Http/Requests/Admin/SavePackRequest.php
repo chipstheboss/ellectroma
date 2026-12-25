@@ -14,11 +14,9 @@ class SavePackRequest extends FormRequest
         $required = $this->isMethod('POST') ? ['required'] : ['sometimes', 'required'];
 
         return [
-            'name_ar' => [...$required, 'string', 'max:255'],
             'name_fr' => [...$required, 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
             'slug' => [...$required, 'string', 'max:255', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/D', Rule::unique('packs')->ignore($this->route('pack'))],
-            'description_ar' => ['nullable', 'string', 'max:5000'],
             'description_fr' => ['nullable', 'string', 'max:5000'],
             'description_en' => ['nullable', 'string', 'max:5000'],
             'price' => [...$required, 'numeric', 'decimal:0,2', 'min:0', 'max:99999.99'],

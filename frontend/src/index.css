@@ -23,6 +23,10 @@
   /* Behind photos and drawings, and the circle in each drawing. */
   --color-image: #eaf0f3;
   --color-drawing: #ffffff;
+  /* Colour buttons of the headset in the home page banner. */
+  --color-headset-blue: #2b4488;
+  --color-headset-black: #1c1c1f;
+  --color-headset-green: #2b8048;
 
   --radius-card: 1.5rem;
   --radius-control: 1rem;
@@ -59,6 +63,44 @@
   --text-wordmark--line-height: 1.25;
 }
 
+/*
+ * Dark mode of the store: the same names with other values, so components need
+ * no "dark:" classes. "navy" is then the light colour of texts and lines, and
+ * "white" the dark colour of cards.
+ */
+@layer theme {
+  :root.dark:not(.admin) {
+    color-scheme: dark;
+    --color-page: #0b1220;
+    --color-white: #16213a;
+    --color-navy: #eef3fa;
+    --color-ink: #a9b5c9;
+    --color-mint-soft: #1b3d46;
+    --color-line: #2b3956;
+    --color-field: #8090ab;
+    --color-danger: #ff9a90;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.2);
+    --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.45);
+
+    /* Mint blocks and photos stay light, so what is on them keeps the light mode's colours. */
+    :is(.bg-mint, .bg-image, .btn-primary:not(:disabled), .hover\:bg-mint:hover) {
+      --color-white: #ffffff;
+      --color-navy: #0f1f3d;
+      --color-ink: #5b6780;
+      --color-mint-soft: #e1f7f0;
+      --color-line: #dde4ea;
+      --color-field: #738097;
+    }
+
+    /* Navy blocks stay navy, a little lighter than the page, with white on them. */
+    :is(.bg-navy, .has-checked\:bg-navy:has(:checked)) {
+      --color-white: #ffffff;
+      --color-navy: #1a2b52;
+      --color-navy-light: #2b4170;
+    }
+  }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -86,7 +128,8 @@
     @apply outline-3 outline-offset-2 outline-navy;
   }
 
-  .on-navy :focus-visible {
+  .on-navy :focus-visible,
+  :root.dark:not(.admin) :focus-visible {
     @apply outline-mint;
   }
 
@@ -191,6 +234,10 @@
     --fill: #fff;
   }
 
+  :root.dark:not(.admin) :not(.on-navy *).btn-primary:not(:disabled) {
+    --fill: #2b4170;
+  }
+
   @media (hover: hover) {
     :root:not(.admin) .btn-primary:not(:disabled):hover {
       background-size: 100% 100%;
@@ -274,6 +321,14 @@
 
   .skeleton {
     @apply relative overflow-hidden bg-image;
+  }
+
+  :root.dark:not(.admin) .skeleton {
+    @apply bg-line;
+
+    &::after {
+      opacity: 0.12;
+    }
   }
 
   /* A light that follows the mouse over the main banner. */

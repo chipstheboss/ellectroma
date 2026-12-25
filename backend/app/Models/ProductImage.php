@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['product_id', 'path', 'alt_ar', 'alt_fr', 'alt_en', 'position'])]
+#[Fillable(['product_id', 'path', 'alt_fr', 'alt_en', 'position'])]
 class ProductImage extends Model
 {
     /** @use HasFactory<ProductImageFactory> */

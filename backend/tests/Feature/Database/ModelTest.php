@@ -23,7 +23,7 @@ class ModelTest extends TestCase
 
     public function test_catalogue_relations(): void
     {
-        $specs = [['label_ar' => 'السعة', 'label_fr' => 'Capacité', 'value_ar' => 'كبيرة', 'value_fr' => 'Grande']];
+        $specs = [['label_fr' => 'Capacité', 'value_fr' => 'Grande']];
         $product = Product::factory()->create(['specs' => $specs]);
         $image = ProductImage::factory()->for($product)->create();
         $packItem = PackItem::factory()->for($product)->create();

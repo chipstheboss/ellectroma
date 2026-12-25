@@ -12,7 +12,6 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'name_ar' => 'فئة تجريبية',
             'name_fr' => 'Catégorie de test',
             'slug' => fake()->unique()->uuid(),
             'position' => 0,

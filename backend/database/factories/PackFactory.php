@@ -12,7 +12,6 @@ class PackFactory extends Factory
     public function definition(): array
     {
         return [
-            'name_ar' => 'حزمة تجريبية',
             'name_fr' => 'Pack de test',
             'slug' => fake()->unique()->uuid(),
             'price' => fake()->numberBetween(300, 600),

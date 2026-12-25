@@ -9,6 +9,7 @@ return [
     'category' => ':name: compare prices and order in Morocco, with cash on delivery.',
     'products' => ['All products', 'All Ellectroma products and their prices. Order in Morocco and pay in cash on delivery.'],
     'choose' => ['Help me choose', 'Answer three questions and find the product that suits your needs and your budget.'],
+    'track' => ['Track my order', 'Follow your Ellectroma order with its number and your phone number.'],
     'contact' => ['Contact', 'How to reach Ellectroma before or after an order.'],
     'delivery' => ['Delivery', 'The cities we deliver to and the delivery fee for each one.'],
     'returns' => ['Returns', 'Conditions and steps for returning a product.'],

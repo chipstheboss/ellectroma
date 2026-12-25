@@ -13,6 +13,7 @@ export type Review = Schemas['Review']
 export type Recommendations = Schemas['Recommendations']
 export type Guide = Schemas['Guide']
 export type Order = Schemas['Order']
+export type TrackedOrder = Schemas['TrackedOrder']
 export type OrderInput = Schemas['OrderInput']
 
 export interface Page<T> {
@@ -89,6 +90,10 @@ export const createOrder = (input: OrderInput, key: string, locale: Locale) =>
     body: input,
     headers: { 'Idempotency-Key': key },
   }).then((response) => response.data)
+
+/** Sent as a POST, so the phone number never appears in an address. */
+export const trackOrder = (body: { number: string; phone: string }, locale: Locale) =>
+  api<{ data: TrackedOrder }>('/orders/track', locale, { body }).then((response) => response.data)
 
 export const submitReviews = (
   token: string,

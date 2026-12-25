@@ -31,6 +31,6 @@ abstract class TestCase extends BaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withHeader('Accept-Language', 'ar');
+        $this->withHeader('Accept-Language', 'fr');
     }
 }

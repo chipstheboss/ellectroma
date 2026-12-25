@@ -13,7 +13,6 @@ class SaveCategoryRequest extends FormRequest
         $required = $this->isMethod('POST') ? ['required'] : ['sometimes', 'required'];
 
         return [
-            'name_ar' => [...$required, 'string', 'max:255'],
             'name_fr' => [...$required, 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
             'slug' => [...$required, 'string', 'max:255', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/D', Rule::unique('categories')->ignore($this->route('category'))],

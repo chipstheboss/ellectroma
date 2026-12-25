@@ -1,6 +1,6 @@
-@php($locale = in_array(request()->segment(1), \App\Support\Languages::ALL, true) ? request()->segment(1) : 'ar')
+@php($locale = in_array(request()->segment(1), \App\Support\Languages::ALL, true) ? request()->segment(1) : \App\Support\Languages::ALL[0])
 <!doctype html>
-<html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ $locale }}" dir="ltr">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

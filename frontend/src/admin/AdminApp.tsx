@@ -16,7 +16,7 @@ import {
 } from 'react-router'
 import { ApiError } from '../api/client'
 import { LoadError, Skeleton } from '../components/ui'
-import { LocaleContext, locales } from '../i18n'
+import { LocaleContext } from '../i18n'
 import { send, useLowStockCount, useOne, useSend, type AdminUser } from './api'
 import { AdSpendPage, CategoriesPage, CitiesPage } from './CrudPages'
 import { DashboardPage } from './DashboardPage'
@@ -24,8 +24,9 @@ import { OrderPage } from './OrderPage'
 import { OrdersPage } from './OrdersPage'
 import { PackPage, PacksPage } from './PackPages'
 import { ProductPage, ProductsPage } from './ProductPages'
+import { ReportsPage } from './ReportsPage'
 import { ReviewsPage } from './ReviewsPage'
-import { AdminContext, adminLocales, fill, useAdmin, type AdminLocale } from './text'
+import { AdminContext, adminLocales, fill, storeLocales, useAdmin, type AdminLocale } from './text'
 import './theme.css'
 import { Errors, Field, Form, Page } from './ui'
 
@@ -84,7 +85,7 @@ export function AdminApp() {
 
   return (
     <QueryClientProvider client={client}>
-      <LocaleContext value={locales[locale]}>
+      <LocaleContext value={storeLocales[locale]}>
         <AdminContext value={value}>
           <meta name="robots" content="noindex, nofollow" />
           <Gate />
@@ -156,6 +157,7 @@ const icons = {
 
 const main = ['dashboard', 'orders', 'products', 'reviews'] as const
 const others = [
+  ['reports', 'reports'],
   ['packs', 'packs'],
   ['categories', 'categories'],
   ['cities', 'cities'],
@@ -201,6 +203,7 @@ function Shell() {
         <Routes>
           <Route index element={<Navigate to="/admin/orders" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="orders" element={<OrdersPage />} />
           <Route path="orders/:id" element={<OrderPage />} />
           <Route path="products" element={<ProductsPage />} />

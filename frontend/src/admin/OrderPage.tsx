@@ -232,10 +232,7 @@ function ReviewLink({ order }: { order: AdminOrder }) {
     <section className="card p-4 sm:p-5">
       <h2 className="mb-2 text-lg">{a.reviewLink}</h2>
       <p className="mb-3">{a.reviewLinkText}</p>
-      <div className="grid gap-2 sm:grid-cols-3">
-        <button type="button" className="btn btn-secondary px-3" disabled={create.isPending} onClick={() => make('ar')}>
-          {a.linkArabic}
-        </button>
+      <div className="grid gap-2 sm:grid-cols-2">
         <button type="button" className="btn btn-secondary px-3" disabled={create.isPending} onClick={() => make('fr')}>
           {a.linkFrench}
         </button>
@@ -258,7 +255,7 @@ function ReviewLink({ order }: { order: AdminOrder }) {
             className="btn border-2 border-navy bg-mint text-navy"
             target="_blank"
             rel="noopener noreferrer"
-            href={whatsappUrl(order.phone, fill({ ar: a.reviewMessageAr, fr: a.reviewMessageFr, en: a.reviewMessageEn }[link.locale], { url: link.url }))}
+            href={whatsappUrl(order.phone, fill({ fr: a.reviewMessageFr, en: a.reviewMessageEn }[link.locale], { url: link.url }))}
           >
             {a.sendWhatsapp}
           </a>
