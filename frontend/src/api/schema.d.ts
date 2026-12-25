@@ -106,6 +106,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggest products, and a cheaper pack if there is one, for a cart */
+        get: operations["listRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/guide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Help a visitor choose, with fixed rules, from what they need and their budget */
+        get: operations["getGuide"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cities": {
         parameters: {
             query?: never;
@@ -619,6 +653,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/orders/{order}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a review the customer of a delivered order gave to the store
+         * @description Published at once and marked from_store. Any product of the order can have one review.
+         */
+        post: operations["adminRecordReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/orders/{order}/review-link": {
         parameters: {
             query?: never;
@@ -789,6 +845,49 @@ export interface components {
                 alt: string;
             }[];
         };
+        Recommendations: {
+            /** @description Best first. Never in the cart, always in stock. */
+            products: {
+                /**
+                 * @description bought_together needs at least 3 real orders
+                 * @enum {string}
+                 */
+                reason: "bought_together" | "same_pack" | "other";
+                /** @description For same_pack, the name of the cart product it is sold with */
+                with: string | null;
+                product: components["schemas"]["Product"];
+            }[];
+            /** @description A pack containing products of the cart, only when it costs less than its products */
+            pack_offer: {
+                pack: components["schemas"]["Pack"];
+                /**
+                 * @description Amount in MAD
+                 * @example 49.00
+                 */
+                saving: string;
+            } | null;
+        };
+        /**
+         * @description What a product is best for
+         * @enum {string}
+         */
+        ProductUse: "sport" | "calls" | "music" | "travel" | "work" | "battery" | "compact";
+        Guide: {
+            /** @description Categories with something in stock */
+            categories: components["schemas"]["Category"][];
+            /** @description Uses with something in stock in the chosen category */
+            uses: components["schemas"]["ProductUse"][];
+            /** @description Up to three useful price limits in MAD for the chosen category and use */
+            budgets: number[];
+            /** @description How many products match every answer */
+            total: number;
+            /** @description Most sold first, then cheapest. Always in stock and matching every answer. */
+            products: {
+                /** @description best_selling and cheapest compare the products in this list */
+                reasons: ("use" | "budget" | "best_selling" | "cheapest")[];
+                product: components["schemas"]["Product"];
+            }[];
+        };
         ProductDetail: components["schemas"]["Product"] & {
             description: string | null;
             box_contents: string | null;
@@ -840,6 +939,8 @@ export interface components {
             customer_name: string;
             rating: number;
             comment: string | null;
+            /** @description Told to the store by the customer and typed in by an admin */
+            from_store: boolean;
             product: {
                 slug: string;
                 name: string;
@@ -908,6 +1009,7 @@ export interface components {
             id?: number;
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             slug?: string;
             /** Format: uri */
             image?: string | null;
@@ -917,6 +1019,7 @@ export interface components {
         CategoryInput: {
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             slug?: string;
             position?: number;
         };
@@ -926,6 +1029,7 @@ export interface components {
             url: string;
             alt_ar: string | null;
             alt_fr: string | null;
+            alt_en: string | null;
             position: number;
         };
         AdminProduct: {
@@ -933,17 +1037,23 @@ export interface components {
             category_id?: number;
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             slug?: string;
             description_ar?: string | null;
             description_fr?: string | null;
+            description_en?: string | null;
             box_contents_ar?: string | null;
             box_contents_fr?: string | null;
+            box_contents_en?: string | null;
             specs?: {
                 label_ar: string;
                 label_fr: string;
+                label_en?: string | null;
                 value_ar: string;
                 value_fr: string;
+                value_en?: string | null;
             }[];
+            uses?: components["schemas"]["ProductUse"][];
             warranty_months?: number | null;
             /**
              * @description Amount in MAD
@@ -958,6 +1068,8 @@ export interface components {
              */
             cost_price?: string;
             stock?: number;
+            /** @description Visible in the store and at or under the low stock limit */
+            low_stock?: boolean;
             active?: boolean;
             images?: components["schemas"]["AdminProductImage"][];
             /** Format: date-time */
@@ -969,17 +1081,23 @@ export interface components {
             category_id?: number;
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             slug?: string;
             description_ar?: string | null;
             description_fr?: string | null;
+            description_en?: string | null;
             box_contents_ar?: string | null;
             box_contents_fr?: string | null;
+            box_contents_en?: string | null;
             specs?: {
                 label_ar: string;
                 label_fr: string;
+                label_en?: string | null;
                 value_ar: string;
                 value_fr: string;
+                value_en?: string | null;
             }[];
+            uses?: components["schemas"]["ProductUse"][];
             warranty_months?: number | null;
             price?: number;
             /** @description Must be above price */
@@ -993,9 +1111,11 @@ export interface components {
             id?: number;
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             slug?: string;
             description_ar?: string | null;
             description_fr?: string | null;
+            description_en?: string | null;
             /** Format: uri */
             image?: string | null;
             /**
@@ -1017,9 +1137,11 @@ export interface components {
         PackInput: {
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             slug?: string;
             description_ar?: string | null;
             description_fr?: string | null;
+            description_en?: string | null;
             price?: number;
             /** @description Must be above price */
             old_price?: number | null;
@@ -1033,6 +1155,7 @@ export interface components {
             id: number;
             name_ar: string;
             name_fr: string;
+            name_en: string | null;
             /**
              * @description Amount in MAD
              * @example 199.00
@@ -1048,6 +1171,7 @@ export interface components {
         CityInput: {
             name_ar?: string;
             name_fr?: string;
+            name_en?: string | null;
             delivery_fee?: number;
             delivery_cost?: number;
             active?: boolean;
@@ -1074,6 +1198,7 @@ export interface components {
             customer_name?: string;
             rating?: number;
             comment?: string | null;
+            from_store?: boolean;
             approved?: boolean;
             /** @enum {string|null} */
             hidden_reason?: "spam" | "abuse" | null;
@@ -1144,6 +1269,12 @@ export interface components {
                 user?: string | null;
                 /** Format: date-time */
                 created_at?: string;
+            }[];
+            /** @description Delivered products without a review. Only sent for a single order */
+            reviewable_products?: {
+                id?: number;
+                name_ar?: string;
+                name_fr?: string;
             }[];
             /** Format: date-time */
             created_at?: string;
@@ -1280,7 +1411,7 @@ export interface components {
         };
     };
     parameters: {
-        AcceptLanguage: "ar" | "fr";
+        AcceptLanguage: "ar" | "fr" | "en";
         /** @description Decoded value of the XSRF-TOKEN cookie */
         Xsrf: string;
     };
@@ -1465,6 +1596,69 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    listRecommendations: {
+        parameters: {
+            query?: {
+                /** @description Slugs of the products in the cart */
+                "products[]"?: string[];
+                /** @description Slugs of the packs in the cart */
+                "packs[]"?: string[];
+            };
+            header?: {
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Recommendations"];
+                    };
+                };
+            };
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
+    getGuide: {
+        parameters: {
+            query?: {
+                /** @description Category slug */
+                category?: string;
+                use?: components["schemas"]["ProductUse"];
+                /** @description Highest price in MAD */
+                budget?: number;
+            };
+            header?: {
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Guide"];
+                    };
+                };
+            };
+            422: components["responses"]["Invalid"];
             429: components["responses"]["TooMany"];
         };
     };
@@ -1945,6 +2139,8 @@ export interface operations {
                 /** @description Category slug */
                 category?: string;
                 active?: 0 | 1;
+                /** @description Only visible products at or under the low stock limit */
+                low_stock?: 0 | 1;
                 sort?: "newest" | "price_asc" | "price_desc" | "name" | "stock";
                 page?: number;
                 per_page?: number;
@@ -2911,6 +3107,49 @@ export interface operations {
             429: components["responses"]["TooMany"];
         };
     };
+    adminRecordReview: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Decoded value of the XSRF-TOKEN cookie */
+                "X-XSRF-TOKEN": components["parameters"]["Xsrf"];
+            };
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    product_id: number;
+                    customer_name: string;
+                    rating: number;
+                    comment?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AdminReview"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            419: components["responses"]["CsrfMismatch"];
+            422: components["responses"]["Invalid"];
+            429: components["responses"]["TooMany"];
+        };
+    };
     adminCreateReviewLink: {
         parameters: {
             query?: never;
@@ -2930,7 +3169,7 @@ export interface operations {
                      * @default ar
                      * @enum {string}
                      */
-                    locale?: "ar" | "fr";
+                    locale?: "ar" | "fr" | "en";
                 };
             };
         };
@@ -3023,6 +3262,7 @@ export interface operations {
                     image: string;
                     alt_ar?: string | null;
                     alt_fr?: string | null;
+                    alt_en?: string | null;
                     position?: number;
                 };
             };
@@ -3094,6 +3334,7 @@ export interface operations {
                 "application/json": {
                     alt_ar?: string | null;
                     alt_fr?: string | null;
+                    alt_en?: string | null;
                     position?: number;
                 };
             };

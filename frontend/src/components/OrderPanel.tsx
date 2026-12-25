@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigationType } from 'react-router'
+import { useLocation, useNavigationType } from 'react-router'
 import { cart } from '../cart/cart'
+import { cartPanel } from '../cart/panel'
 import type { Line } from '../cart/useCartLines'
 import { fill, useLocale } from '../i18n'
 import { OrderForm } from './OrderForm'
@@ -14,9 +15,8 @@ export function OrderPanel({
   item: Omit<Line, 'quantity'>
   inStock: boolean
 }) {
-  const { t, to, price } = useLocale()
+  const { t, price } = useLocale()
   const [quantity, setQuantity] = useState(1)
-  const [added, setAdded] = useState(false)
   const [formVisible, setFormVisible] = useState(false)
   const panel = useRef<HTMLElement>(null)
   const { hash } = useLocation()
@@ -63,21 +63,11 @@ export function OrderPanel({
             className="btn btn-secondary mt-3 w-full"
             onClick={() => {
               cart.add({ kind: item.kind, slug: item.slug, quantity })
-              setAdded(true)
+              cartPanel.open()
             }}
           >
             {t.addToCart}
           </button>
-          <p role="status" className="mt-2 text-center">
-            {added && (
-              <>
-                {t.addedToCart}.{' '}
-                <Link className="link" to={to('/cart')}>
-                  {t.viewCart}
-                </Link>
-              </>
-            )}
-          </p>
           <WhatsAppLink
             message={message}
             label={t.askProduct}

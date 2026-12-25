@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['product_id', 'order_id', 'customer_name', 'rating', 'comment', 'approved', 'hidden_reason'])]
+#[Fillable(['product_id', 'order_id', 'customer_name', 'rating', 'comment', 'approved', 'hidden_reason', 'from_store'])]
 class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
@@ -16,6 +16,7 @@ class Review extends Model
 
     protected $attributes = [
         'approved' => false,
+        'from_store' => false,
     ];
 
     /** @return array<string, string> */
@@ -24,6 +25,7 @@ class Review extends Model
         return [
             'rating' => 'integer',
             'approved' => 'boolean',
+            'from_store' => 'boolean',
         ];
     }
 

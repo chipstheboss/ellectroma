@@ -16,8 +16,8 @@ import {
 } from 'react-router'
 import { ApiError } from '../api/client'
 import { LoadError, Skeleton } from '../components/ui'
-import { LocaleContext, locales, type Locale } from '../i18n'
-import { send, useOne, useSend, type AdminUser } from './api'
+import { LocaleContext, locales } from '../i18n'
+import { send, useLowStockCount, useOne, useSend, type AdminUser } from './api'
 import { AdSpendPage, CategoriesPage, CitiesPage } from './CrudPages'
 import { DashboardPage } from './DashboardPage'
 import { OrderPage } from './OrderPage'
@@ -25,7 +25,7 @@ import { OrdersPage } from './OrdersPage'
 import { PackPage, PacksPage } from './PackPages'
 import { ProductPage, ProductsPage } from './ProductPages'
 import { ReviewsPage } from './ReviewsPage'
-import { AdminContext, adminLocales, useAdmin } from './text'
+import { AdminContext, adminLocales, fill, useAdmin, type AdminLocale } from './text'
 import './theme.css'
 import { Errors, Field, Form, Page } from './ui'
 
@@ -57,7 +57,7 @@ function createClient() {
 
 export function AdminApp() {
   const [client] = useState(createClient)
-  const [locale, setLocale] = useState<Locale>(() =>
+  const [locale, setLocale] = useState<AdminLocale>(() =>
     localStorage.getItem(LOCALE_KEY) === 'fr' ? 'fr' : 'ar',
   )
   // See theme.css.
@@ -74,7 +74,7 @@ export function AdminApp() {
   const value = useMemo(
     () => ({
       ...adminLocales[locale],
-      setLocale: (next: Locale) => {
+      setLocale: (next: AdminLocale) => {
         localStorage.setItem(LOCALE_KEY, next)
         setLocale(next)
       },
@@ -162,8 +162,20 @@ const others = [
   ['ad-spend', 'adSpend'],
 ] as const
 
+function LowStockBadge({ count, className }: { count: number; className: string }) {
+  const { a } = useAdmin()
+  if (count === 0) return null
+  return (
+    <span className={`min-w-6 rounded-full bg-danger px-1.5 text-center text-xs leading-6 font-semibold text-white ${className}`}>
+      <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
+      <span className="sr-only">{fill(a.lowStockCount, { n: count })}</span>
+    </span>
+  )
+}
+
 function Shell() {
   const { a } = useAdmin()
+  const lowStock = useLowStockCount()
   const side = 'flex min-h-11 items-center rounded-2xl px-4 text-white hover:bg-navy-light aria-[current=page]:bg-mint aria-[current=page]:text-navy'
   return (
     <div className="pb-24 lg:grid lg:min-h-dvh lg:grid-cols-[15rem_1fr] lg:pb-0">
@@ -172,6 +184,7 @@ function Shell() {
         {main.map((name) => (
           <NavLink key={name} to={`/admin/${name}`} className={side}>
             {a[name]}
+            {name === 'products' && <LowStockBadge count={lowStock} className="ms-auto" />}
           </NavLink>
         ))}
         {others.map(([path, name]) => (
@@ -211,12 +224,13 @@ function Shell() {
           <NavLink
             key={name}
             to={`/admin/${name}`}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-ink aria-[current=page]:bg-mint-soft aria-[current=page]:font-semibold aria-[current=page]:text-navy"
+            className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-ink aria-[current=page]:bg-mint-soft aria-[current=page]:font-semibold aria-[current=page]:text-navy"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 fill-none stroke-navy" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d={icons[name]} />
             </svg>
             {a[name]}
+            {name === 'products' && <LowStockBadge count={lowStock} className="absolute start-1/2 top-1 ms-1" />}
           </NavLink>
         ))}
       </nav>

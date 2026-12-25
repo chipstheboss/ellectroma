@@ -4,8 +4,9 @@ import { isNotFound } from '../api/client'
 import { packQuery } from '../api/queries'
 import { Benefits, Details, DetailsBlock } from '../components/Details'
 import { Gallery } from '../components/Gallery'
+import { PageLoader } from '../components/Motion'
 import { OrderPanel } from '../components/OrderPanel'
-import { LoadError, NotFound, PageMeta, Price, Skeleton, Stock, Text } from '../components/ui'
+import { LoadError, NotFound, PageMeta, Price, Stock, Text } from '../components/ui'
 import { TO_FILL } from '../config/business'
 import { useLocale } from '../i18n'
 import { useViewContent } from '../useViewContent'
@@ -18,9 +19,7 @@ export function PackPage() {
 
   if (isPending) {
     return (
-      <div className="shell grid gap-6 pt-4 lg:grid-cols-2 lg:pt-8">
-        <Skeleton count={2} className="aspect-square" />
-      </div>
+      <PageLoader />
     )
   }
   if (isNotFound(error)) return <NotFound />
@@ -54,7 +53,7 @@ export function PackPage() {
           <ul className="flex flex-col gap-2">
             {pack.items.map((item) => (
               <li key={item.slug}>
-                <Link className="link" to={to(`/product/${item.slug}`)}>
+                <Link className="link inline-flex min-h-11 items-center" to={to(`/product/${item.slug}`)}>
                   {item.name}
                 </Link>
                 {item.quantity > 1 && <> <bdi dir="ltr">×{item.quantity}</bdi></>}

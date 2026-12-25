@@ -26,4 +26,11 @@ abstract class TestCase extends BaseTestCase
 
         return $app;
     }
+
+    /** Symfony's test client asks for English unless told otherwise. The store asks for its own language. */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withHeader('Accept-Language', 'ar');
+    }
 }

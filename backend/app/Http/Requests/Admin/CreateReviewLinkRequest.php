@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\Languages;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreateReviewLinkRequest extends FormRequest
 {
@@ -10,7 +12,7 @@ class CreateReviewLinkRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'locale' => ['nullable', 'in:ar,fr'],
+            'locale' => ['nullable', Rule::in(Languages::ALL)],
         ];
     }
 }

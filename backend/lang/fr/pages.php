@@ -8,6 +8,7 @@ return [
     'item' => ':name à :price DH. Commandez au Maroc et payez en espèces à la livraison.',
     'category' => ':name : comparez les prix et commandez au Maroc, paiement en espèces à la livraison.',
     'products' => ['Tous les produits', 'Tous les produits Ellectroma et leurs prix. Commandez au Maroc et payez en espèces à la livraison.'],
+    'choose' => ['Aide au choix', 'Répondez à trois questions et trouvez le produit adapté à votre besoin et à votre budget.'],
     'contact' => ['Contact', 'Comment joindre Ellectroma avant ou après une commande.'],
     'delivery' => ['Livraison', 'Les villes livrées et les frais de livraison pour chacune.'],
     'returns' => ['Retours', 'Conditions et étapes pour retourner un produit.'],

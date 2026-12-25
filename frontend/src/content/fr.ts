@@ -4,14 +4,14 @@ export const fr: InfoContent = {
   contact: {
     intro: 'Indiquez votre numéro de commande si vous en avez un, pour une réponse plus rapide.',
     sections: [
-      { title: 'Horaires de réponse', text: ['[TO FILL]'] },
-      { title: 'Adresse de la boutique', text: ['[TO FILL]'] },
+      { title: 'Horaires de réponse', text: ['24h/24, 7j/7'] },
+      { title: 'Adresse de la boutique', text: ['Boulevard Tah, Aïn Chock, Casablanca'] },
     ],
   },
   delivery: {
     intro: 'Nous livrons dans les villes indiquées sur cette page. Les frais s’affichent dans le formulaire avant de confirmer.',
     sections: [
-      { title: 'Délai de livraison', text: ['[TO FILL]'] },
+      { title: 'Délai de livraison', text: ['48 heures'] },
       { title: 'Confirmation', text: ['Nous vous appelons au numéro indiqué avant d’envoyer la commande.', 'Nombre d’appels avant annulation : [TO FILL]'] },
       { title: 'Paiement', text: ['Vous payez en espèces, à la réception, le montant affiché sur votre commande.'] },
       { title: 'Ouvrir le colis avant de payer', text: ['[TO FILL]'] },
@@ -20,12 +20,12 @@ export const fr: InfoContent = {
   returns: {
     intro: 'Cette page explique comment retourner un produit ou signaler un problème.',
     sections: [
-      { title: 'Délai de retour', text: ['[TO FILL]'] },
-      { title: 'État accepté du produit', text: ['[TO FILL]'] },
-      { title: 'Frais de retour', text: ['[TO FILL]'] },
-      { title: 'Délai et mode de remboursement', text: ['[TO FILL]'] },
-      { title: 'Produit défectueux ou différent', text: ['Contactez-nous avec le numéro de commande et une photo du problème.', 'Solution proposée : [TO FILL]'] },
-      { title: 'Garantie', text: ['La durée est indiquée sur la page de chaque produit.', 'Ce que couvre la garantie : [TO FILL]'] },
+      { title: 'Délai de retour', text: ['Dans les 7 jours suivant la réception'] },
+      { title: 'État accepté du produit', text: ['Le produit doit être complet et sans dommage, avec sa boîte et tous ses accessoires. Vous pouvez l’ouvrir pour l’essayer.'] },
+      { title: 'Frais de retour', text: ['Ils sont à votre charge si vous changez d’avis. Nous les payons si le produit est défectueux ou différent de votre commande.'] },
+      { title: 'Délai et mode de remboursement', text: ['Par virement bancaire, dans les 7 jours suivant la réception du produit retourné.'] },
+      { title: 'Produit défectueux ou différent', text: ['Contactez-nous avec le numéro de commande et une photo du problème.', 'Nous échangeons le produit gratuitement. S’il n’est plus disponible, nous vous remboursons.'] },
+      { title: 'Garantie', text: ['La durée est indiquée sur la page de chaque produit.', 'Elle couvre les pannes et les défauts de fabrication. Elle ne couvre pas la casse, les dégâts causés par l’eau ni une mauvaise utilisation.'] },
     ],
   },
   privacy: {

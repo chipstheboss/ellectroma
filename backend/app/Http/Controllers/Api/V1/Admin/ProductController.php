@@ -28,7 +28,8 @@ class ProductController extends Controller
         Gate::authorize('viewAny', Product::class);
 
         $products = Product::with('images')
-            ->when($request->has('active'), fn ($query) => $query->where('active', $request->boolean('active')));
+            ->when($request->has('active'), fn ($query) => $query->where('active', $request->boolean('active')))
+            ->when($request->boolean('low_stock'), fn ($query) => $query->lowStock());
 
         return AdminProductResource::collection($this->catalog->filterProducts($products, $request->validated())
             ->paginate($request->integer('per_page', 20))->withQueryString());

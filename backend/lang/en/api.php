@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'not_found' => 'Item not found.',
+    'too_many_requests' => 'Too many requests. Please try again in a moment.',
+    'in_use' => 'This item is in use and cannot be deleted. You can hide it instead.',
+    'item_unavailable' => 'One of the items is no longer available.',
+    'out_of_stock' => 'The requested quantity is not available: :name.',
+    'city_unavailable' => 'We do not deliver to this city.',
+    'key_reused' => 'Another order has already used this identifier. Reload the page and try again.',
+    'status_change' => 'This status change is not possible.',
+    'stock_negative' => 'Stock cannot go below zero.',
+    'old_price' => 'The old price must be higher than the current price.',
+    'ad_spend_exists' => 'There is already an amount for this platform on this date.',
+    'too_many_images' => 'This product has reached the maximum number of images.',
+    'review_not_delivered' => 'Only a delivered order can be reviewed.',
+    'review_link_used' => 'This link has already been used.',
+    'review_wrong_product' => 'This product is not part of the order.',
+    'review_exists' => 'This product already has a review for this order.',
+    'review_thanks' => 'Thank you. Your review will be published once it has been checked.',
+    'order_has_reviews' => 'An order that has reviews cannot be deleted.',
+    'city_after_shipping' => 'The city cannot change once the order has shipped.',
+    'storage_missing' => 'Image storage is not set up yet. Add its keys to the server settings.',
+    'login_failed' => 'Wrong email or password.',
+    'login_origin' => 'Please log in from the store’s own site.',
+];

@@ -18,13 +18,11 @@ class CatalogService
      */
     public function filterProducts(Builder $query, array $filters): Builder
     {
-        $name = 'name_'.app()->getLocale();
-
         $query
             ->when($filters['category'] ?? null, fn ($q, $slug) => $q->whereRelation('category', 'slug', $slug))
             ->when($filters['q'] ?? null, function ($q, $term) {
                 $like = '%'.addcslashes($term, '\\%_').'%';
-                $q->where(fn ($q) => $q->whereLike('name_ar', $like)->orWhereLike('name_fr', $like));
+                $q->where(fn ($q) => $q->whereLike('name_ar', $like)->orWhereLike('name_fr', $like)->orWhereLike('name_en', $like));
             })
             ->when(isset($filters['min_price']), fn ($q) => $q->where('price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn ($q) => $q->where('price', '<=', $filters['max_price']))
@@ -33,7 +31,7 @@ class CatalogService
         match ($filters['sort'] ?? 'newest') {
             'price_asc' => $query->orderBy('price'),
             'price_desc' => $query->orderByDesc('price'),
-            'name' => $query->orderBy($name),
+            'name' => $query->orderByName(),
             'stock' => $query->orderBy('stock'),
             'best_selling' => $this->orderBySales($query),
             default => $query->orderByDesc('created_at'),

@@ -141,6 +141,7 @@ export function CitiesPage() {
         <>
           <Field label={a.nameAr} name="name_ar" dir="rtl" required maxLength={255} defaultValue={city?.name_ar} />
           <Field label={a.nameFr} name="name_fr" dir="ltr" required maxLength={255} defaultValue={city?.name_fr} />
+          <Field label={a.nameEn} name="name_en" dir="ltr" lang="en" hint={a.nameEnHint} maxLength={255} defaultValue={city?.name_en ?? ''} />
           <MoneyField label={a.fee} name="delivery_fee" required defaultValue={city?.delivery_fee} />
           <MoneyField label={a.cost} name="delivery_cost" required defaultValue={city?.delivery_cost} />
           <input type="hidden" name="has_active" value="1" />

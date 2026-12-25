@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Admin;
 
 use App\Models\Order;
+use App\Services\ReviewService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -44,6 +45,9 @@ class AdminOrderResource extends JsonResource
                 'user' => $entry->user?->name,
                 'created_at' => $entry->created_at,
             ])),
+            // Only with the details of one order: the list does not need it.
+            'reviewable_products' => $this->whenLoaded('items', fn () => ReviewService::reviewable($this->resource)
+                ->map(fn ($product) => ['id' => $product->id, 'name_ar' => $product->name_ar, 'name_fr' => $product->name_fr])),
             'created_at' => $this->created_at,
         ];
     }

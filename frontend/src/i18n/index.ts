@@ -1,8 +1,11 @@
 import { createContext, useContext } from 'react'
 import { ar, type Messages } from './ar'
+import { en } from './en'
 import { fr } from './fr'
 
-export type Locale = 'ar' | 'fr'
+/** The default language first. Keep the same list as Languages.php. */
+export const languages = ['ar', 'fr', 'en'] as const
+export type Locale = (typeof languages)[number]
 
 export interface LocaleContextValue {
   locale: Locale
@@ -15,8 +18,16 @@ export interface LocaleContextValue {
   months: (count: number) => string
 }
 
-/** Spaces between thousands: "1.098" could be read as one dirham. */
-const numberFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2 })
+/** Spaces between thousands: "1.098" could be read as one dirham. English readers expect "1,098.50". */
+const spaced = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2 })
+const numberFormats: Record<Locale, Intl.NumberFormat> = {
+  ar: spaced,
+  fr: spaced,
+  en: new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }),
+}
+
+/** For dates: Moroccan habits, and always the digits 0 to 9. */
+export const dateLocales: Record<Locale, string> = { ar: 'ar-MA-u-nu-latn', fr: 'fr-MA', en: 'en-GB' }
 
 export const cents = (amount: string) => Math.round(Number(amount) * 100)
 
@@ -26,9 +37,9 @@ const create = (locale: Locale, t: Messages): LocaleContextValue => ({
   to: (path = '') => `/${locale}${path}`,
   price: (amount) => {
     const value = typeof amount === 'string' ? cents(amount) : amount.cents
-    const text = numberFormat
+    const text = numberFormats[locale]
       .format(value / 100)
-      .replace(/,00$/, '')
+      .replace(/[.,]00$/, '')
       .replace(/\s/g, '\u00a0')
     return `${text}\u00a0${t.currency}`
   },
@@ -42,6 +53,7 @@ const create = (locale: Locale, t: Messages): LocaleContextValue => ({
 export const locales: Record<Locale, LocaleContextValue> = {
   ar: create('ar', ar),
   fr: create('fr', fr),
+  en: create('en', en),
 }
 
 export const LocaleContext = createContext(locales.ar)

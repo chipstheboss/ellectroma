@@ -13,7 +13,7 @@ export function CheckoutPage() {
   // Keeps "your cart is empty" from flashing before the thank-you page.
   const [ordered, setOrdered] = useState(false)
   const back = (
-    <Link className="link" to={to('/cart')}>
+    <Link className="link inline-flex min-h-11 items-center" to={to('/cart')}>
       {t.backToCart}
     </Link>
   )

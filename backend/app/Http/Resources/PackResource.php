@@ -17,13 +17,11 @@ class PackResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $locale = app()->getLocale();
-
         return [
             'id' => $this->id,
             'slug' => $this->slug,
-            'name' => $this->{"name_{$locale}"},
-            'description' => $this->{"description_{$locale}"},
+            'name' => $this->translated('name'),
+            'description' => $this->translated('description'),
             'image' => ImageService::url($this->image),
             'small_image' => ImageService::smallUrl($this->image),
             'price' => $this->price,
@@ -31,7 +29,7 @@ class PackResource extends JsonResource
             'in_stock' => $this->availableQuantity() > 0,
             'items' => $this->items->map(fn ($item) => [
                 'slug' => $item->product->slug,
-                'name' => $item->product->{"name_{$locale}"},
+                'name' => $item->product->translated('name'),
                 'quantity' => $item->quantity,
             ]),
         ];

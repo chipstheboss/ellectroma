@@ -163,7 +163,7 @@ export function Stock({ inStock, className = '' }: { inStock: boolean; className
   )
 }
 
-/** Grey blocks while content loads. */
+/** Blocks crossed by a light while content loads. */
 export function Skeleton({
   count = 1,
   className = 'h-72',
@@ -181,7 +181,7 @@ export function Skeleton({
         <div
           key={index}
           aria-hidden="true"
-          className={`animate-pulse rounded-card bg-image ${className}`}
+          className={`skeleton rounded-card ${className}`}
         />
       ))}
     </>
@@ -196,17 +196,24 @@ const noticeIcons = {
 }
 
 export function NoticeIcon({ name }: { name: keyof typeof noticeIcons }) {
-  return (
+  const icon = (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={`size-14 rounded-full fill-none stroke-navy p-3.5 ${name === 'success' ? 'bg-mint' : 'bg-mint-soft'}`}
+      className={`draw relative size-14 rounded-full fill-none stroke-navy p-3.5 ${name === 'success' ? 'bg-mint' : 'bg-mint-soft'}`}
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
       <path d={noticeIcons[name]} />
     </svg>
+  )
+  if (name !== 'success') return icon
+  return (
+    <div className="pop relative size-14">
+      <span aria-hidden="true" className="ring ring-once scale-150" />
+      {icon}
+    </div>
   )
 }
 
@@ -276,7 +283,7 @@ export function Section({
   return (
     <section aria-labelledby={id} className="mt-section lg:mt-section-lg">
       <div className={`shell ${aside ? 'lg:grid lg:grid-cols-[1fr_2fr] lg:gap-10' : ''}`}>
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
+        <div className="reveal mb-6 flex flex-wrap items-baseline justify-between gap-3">
           <h2 id={id} className="text-section lg:text-section-lg">
             {title}
           </h2>

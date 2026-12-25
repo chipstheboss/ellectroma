@@ -66,6 +66,16 @@ class ReviewLinkTest extends TestCase
         $this->postJson("{$path}/reviews", $this->review())->assertCreated();
     }
 
+    public function test_a_product_the_store_already_recorded_is_left_out(): void
+    {
+        $path = $this->path();
+        app(ReviewService::class)->record($this->order, ['product_id' => $this->product->id, 'customer_name' => 'Client', 'rating' => 4]);
+
+        $this->getJson($path)->assertOk()->assertJsonCount(0, 'data.products');
+        $this->postJson("{$path}/reviews", $this->review())->assertUnprocessable();
+        $this->assertDatabaseCount('reviews', 1);
+    }
+
     public function test_a_link_stops_working_if_the_order_is_no_longer_delivered(): void
     {
         $path = $this->path();

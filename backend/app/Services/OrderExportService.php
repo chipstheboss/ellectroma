@@ -25,7 +25,6 @@ class OrderExportService
         fwrite($output, "\xEF\xBB\xBF");
         $this->line($output, array_map(fn ($column) => __("export.columns.{$column}"), self::COLUMNS));
 
-        $locale = app()->getLocale();
         foreach ($orders->with(['city', 'items'])->lazyByIdDesc(500) as $order) {
             $this->line($output, [
                 $order->number,
@@ -34,7 +33,7 @@ class OrderExportService
                 $order->customer_name,
                 // 06 12 34 56 78: with spaces, Excel keeps the first zero.
                 trim(chunk_split('0'.substr($order->phone, 4), 2, ' ')),
-                $order->city->{"name_{$locale}"},
+                $order->city->translated('name'),
                 $order->address,
                 $order->items->map(fn ($item) => "{$item->quantity} x {$item->name}")->implode(' + '),
                 $this->amount($order->subtotal),

@@ -55,7 +55,8 @@ class LaunchCheckService
             ['Products are visible', Product::where('active', true)->exists() && Category::exists(), 'Add products in the admin.'],
             ['Every visible product has stock', Product::where('active', true)->where('stock', '<=', 0)->doesntExist(), 'Add stock or hide the product.'],
             ['Every visible product has a photo', Product::where('active', true)->doesntHave('images')->doesntExist(), 'Upload photos in the admin.'],
-            ['Every visible product has a description', Product::where('active', true)->where(fn ($query) => $query->whereNull('description_ar')->orWhereNull('description_fr'))->doesntExist(), 'Write both descriptions in the admin.'],
+            ['Every visible product has a description', Product::where('active', true)->where(fn ($query) => $query->whereNull('description_ar')->orWhereNull('description_fr'))->doesntExist(), 'Write the Arabic and French descriptions in the admin.'],
+            ['Every visible product has English text', Product::where('active', true)->where(fn ($query) => $query->whereNull('name_en')->orWhereNull('description_en'))->doesntExist(), 'Write the English name and description in the admin.'],
         ];
 
         if (DB::getDriverName() === 'pgsql') {

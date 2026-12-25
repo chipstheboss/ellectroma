@@ -1,4 +1,4 @@
-@php($locale = request()->is('fr', 'fr/*') ? 'fr' : 'ar')
+@php($locale = in_array(request()->segment(1), \App\Support\Languages::ALL, true) ? request()->segment(1) : 'ar')
 <!doctype html>
 <html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
   <head>

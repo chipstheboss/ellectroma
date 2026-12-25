@@ -17,12 +17,10 @@ class ProductResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $locale = app()->getLocale();
-
         return [
             'id' => $this->id,
             'slug' => $this->slug,
-            'name' => $this->{"name_{$locale}"},
+            'name' => $this->translated('name'),
             'category' => new CategoryResource($this->whenLoaded('category')),
             'price' => $this->price,
             'old_price' => $this->old_price,
@@ -30,7 +28,7 @@ class ProductResource extends JsonResource
             'images' => $this->whenLoaded('images', fn () => $this->images->map(fn ($image) => [
                 'url' => ImageService::url($image->path),
                 'small_url' => ImageService::smallUrl($image->path),
-                'alt' => $image->{"alt_{$locale}"} ?? $this->{"name_{$locale}"},
+                'alt' => $image->{'alt_'.app()->getLocale()} ?? $this->translated('name'),
             ])),
         ];
     }

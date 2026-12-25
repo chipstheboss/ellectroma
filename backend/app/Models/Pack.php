@@ -2,17 +2,20 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Database\Factories\PackFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name_ar', 'name_fr', 'slug', 'description_ar', 'description_fr', 'image', 'price', 'old_price', 'active'])]
+#[Fillable(['name_ar', 'name_fr', 'name_en', 'slug', 'description_ar', 'description_fr', 'description_en', 'image', 'price', 'old_price', 'active'])]
 class Pack extends Model
 {
     /** @use HasFactory<PackFactory> */
     use HasFactory;
+
+    use HasTranslations;
 
     protected $attributes = [
         'active' => false,

@@ -112,6 +112,10 @@ export const usePage = <T>(path: Path, params: Params = {}, refetchInterval?: nu
     refetchInterval,
   })
 
+/** Counts the products to restock. Refreshed while the admin is open, because orders lower the stock. */
+export const useLowStockCount = () =>
+  usePage<AdminProduct>('/admin/products', { low_stock: 1, per_page: 1 }, 60_000).data?.meta.total ?? 0
+
 export interface Change {
   method: Exclude<Method, 'GET'>
   path: Path

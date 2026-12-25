@@ -15,11 +15,9 @@ class CategoryResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $locale = app()->getLocale();
-
         return [
             'slug' => $this->slug,
-            'name' => $this->{"name_{$locale}"},
+            'name' => $this->translated('name'),
             'image' => ImageService::smallUrl($this->image),
         ];
     }

@@ -10,6 +10,8 @@ export type ProductDetail = Schemas['ProductDetail']
 export type Pack = Schemas['Pack']
 export type City = Schemas['City']
 export type Review = Schemas['Review']
+export type Recommendations = Schemas['Recommendations']
+export type Guide = Schemas['Guide']
 export type Order = Schemas['Order']
 export type OrderInput = Schemas['OrderInput']
 
@@ -58,6 +60,18 @@ export const productsQuery = (params: Params, locale: Locale) => ({
   ...page<Product>('/products', params, locale),
   placeholderData: keepPreviousData,
 })
+export const recommendationsQuery = (products: string[], packs: string[], locale: Locale) => {
+  const search = new URLSearchParams([
+    ...products.map((slug) => ['products[]', slug]),
+    ...packs.map((slug) => ['packs[]', slug]),
+  ])
+  return {
+    ...one<Recommendations>(`/recommendations?${search}`, locale),
+    placeholderData: keepPreviousData,
+  }
+}
+export const guideQuery = (params: Params, locale: Locale) =>
+  one<Guide>(`/guide${query(params)}`, locale)
 export const reviewsQuery = (params: Params, locale: Locale) =>
   page<Review>('/reviews', params, locale)
 export const reviewLinkQuery = (token: string, locale: Locale) => ({

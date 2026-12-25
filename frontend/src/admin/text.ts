@@ -1,13 +1,16 @@
 import { createContext, useContext } from 'react'
 import { ApiError } from '../api/client'
-import { fill, locales, type Locale } from '../i18n'
+import { dateLocales, fill, locales } from '../i18n'
 import { ar, type AdminText } from './ar'
 import { fr } from './fr'
 
-const create = (locale: Locale, a: AdminText) => {
+/** The admin is for the store's team, so it has no English. */
+export type AdminLocale = 'ar' | 'fr'
+
+const create = (locale: AdminLocale, a: AdminText) => {
   const { price } = locales[locale]
   const dates = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale === 'ar' ? 'ar-MA-u-nu-latn' : 'fr-MA', options)
+    new Intl.DateTimeFormat(dateLocales[locale], options)
   const dateTime = dates({
     timeZone: 'Africa/Casablanca',
     dateStyle: 'medium',
@@ -39,7 +42,7 @@ const create = (locale: Locale, a: AdminText) => {
 export const adminLocales = { ar: create('ar', ar), fr: create('fr', fr) }
 export const AdminContext = createContext({
   ...adminLocales.ar,
-  setLocale: (() => {}) as (locale: Locale) => void,
+  setLocale: (() => {}) as (locale: AdminLocale) => void,
 })
 export const useAdmin = () => useContext(AdminContext)
 

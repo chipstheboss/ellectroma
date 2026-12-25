@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 /** Original line drawings, shown until real photos are uploaded. */
 const drawings: Record<string, ReactNode> = {
@@ -78,10 +78,21 @@ export function Picture({
   /** Shape and background. */
   className?: string
 }) {
+  const [loaded, setLoaded] = useState(false)
   return (
-    <div className={`grid place-items-center overflow-hidden ${className}`}>
+    <div
+      // The first photo of a page never waits for an effect.
+      data-loading={(src && !eager && !loaded) || undefined}
+      className={`photo grid place-items-center overflow-hidden ${className}`}
+    >
       {src ? (
         <img
+          // Already there when it comes from the browser's cache.
+          ref={(image) => {
+            if (image?.complete) setLoaded(true)
+          }}
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
           src={src}
           srcSet={small ? `${small} 480w, ${src} 1200w` : undefined}
           sizes={small ? sizes : undefined}

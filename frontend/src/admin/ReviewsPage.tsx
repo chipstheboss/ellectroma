@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Stars } from '../components/ui'
 import { usePage, useSend, type AdminReview } from './api'
 import { useFilters } from './helpers'
+import { RecordReviewDialog } from './RecordReview'
 import { fill, useAdmin } from './text'
 import { Dialog, Empty, Errors, Loaded, Page, Pager, Tabs } from './ui'
 
@@ -15,13 +16,21 @@ export function ReviewsPage() {
     review_status: state,
     page: get('page'),
   })
+  const [recording, setRecording] = useState(false)
   const [hiding, setHiding] = useState<AdminReview>()
   const update = useSend(() => setHiding(undefined))
   const patch = (review: AdminReview, body: object) =>
     update.mutate({ method: 'PATCH', path: `/admin/reviews/${review.id}`, body })
 
   return (
-    <Page title={a.reviews}>
+    <Page
+      title={a.reviews}
+      action={
+        <button type="button" className="btn btn-primary px-4" onClick={() => setRecording(true)}>
+          {a.recordReview}
+        </button>
+      }
+    >
       <Tabs label={a.status} value={state} options={states.map((value) => [value, a[value]])} onChange={(value) => set({ state: value })} />
       <div className="mt-4">
         {!hiding && <Errors error={update.error} />}
@@ -38,6 +47,7 @@ export function ReviewsPage() {
                     </div>
                     <p className="text-sm">
                       {name(review.product)} · <bdi>{review.order_number}</bdi> · {dateTime(review.created_at)}
+                      {review.from_store && ` · ${a.fromStore}`}
                     </p>
                     <p dir="auto" className="my-3 break-words whitespace-pre-line">
                       {review.comment ?? a.noComment}
@@ -72,6 +82,15 @@ export function ReviewsPage() {
           )}
         </Loaded>
       </div>
+      {recording && (
+        <RecordReviewDialog
+          onClose={() => setRecording(false)}
+          onDone={() => {
+            setRecording(false)
+            set({ state: 'approved' })
+          }}
+        />
+      )}
       {hiding && (
         <Dialog title={a.hideTitle} onClose={() => setHiding(undefined)}>
           <p className="mb-4">{a.hideText}</p>

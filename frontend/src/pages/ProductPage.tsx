@@ -10,6 +10,7 @@ import {
 import { ProductCard, ReviewCard } from '../components/Cards'
 import { Benefits, Details, DetailsBlock } from '../components/Details'
 import { Gallery } from '../components/Gallery'
+import { PageLoader } from '../components/Motion'
 import { OrderPanel } from '../components/OrderPanel'
 import { ProductShelf } from '../components/ProductShelf'
 import {
@@ -34,9 +35,7 @@ export function ProductPage() {
 
   if (isPending) {
     return (
-      <div className="shell grid gap-6 pt-4 lg:grid-cols-2 lg:pt-8">
-        <Skeleton count={2} className="aspect-square" />
-      </div>
+      <PageLoader />
     )
   }
   if (isNotFound(error)) return <NotFound />

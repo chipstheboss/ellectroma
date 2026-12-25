@@ -11,9 +11,14 @@ import {
 } from 'react-router'
 import { categoriesQuery } from '../api/queries'
 import { useCart } from '../cart/cart'
-import { fill, LocaleContext, locales, useLocale, type Locale } from '../i18n'
+import { cartPanel } from '../cart/panel'
+import { fill, languages, LocaleContext, locales, useLocale, type Locale } from '../i18n'
 import { usePageViews } from '../pixels'
+import { CartPanel } from './CartPanel'
 import { ConsentBanner } from './ConsentBanner'
+import { GuideButton } from './GuideButton'
+import { LogoMark } from './Logo'
+import { TopBar } from './Motion'
 import { WhatsAppLink } from './WhatsApp'
 
 export function Layout({ locale }: { locale: Locale }) {
@@ -35,6 +40,10 @@ export function Layout({ locale }: { locale: Locale }) {
     if (lastPath.current === pathname) return
     lastPath.current = pathname
     main.current?.focus({ preventScroll: true })
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Only the opacity: moving <main> would also move the order bar fixed inside it.
+      main.current?.animate({ opacity: [0, 1] }, { duration: 350, easing: 'ease-out' })
+    }
   }, [pathname])
 
   // The product and pack pages have their own bar at the bottom on phones.
@@ -51,14 +60,12 @@ export function Layout({ locale }: { locale: Locale }) {
       {isNavigating && (
         <div
           role="status"
-          className="fixed inset-x-0 top-0 z-50 h-1 animate-pulse bg-mint"
+          className="progress fixed inset-x-0 top-0 z-50 h-1 overflow-hidden bg-navy"
         >
           <span className="sr-only">{t.loading}</span>
         </div>
       )}
-      <p className="on-navy bg-navy px-gutter py-2 text-center text-sm font-medium text-white">
-        {t.announcement}
-      </p>
+      <TopBar />
       <Header key={pathname} />
       <main
         id="main"
@@ -69,6 +76,8 @@ export function Layout({ locale }: { locale: Locale }) {
         <Outlet />
       </main>
       <Footer hasOrderBar={hasOrderBar} />
+      <GuideButton pathname={pathname} hasOrderBar={hasOrderBar} />
+      <CartPanel />
       <ConsentBanner aboveOrderBar={hasOrderBar} />
       {/* Every full page load has the key "default", so tell them apart by address. */}
       <ScrollRestoration
@@ -89,7 +98,7 @@ function Header() {
   const searchId = useId()
   const { data: categories = [] } = useQuery(categoriesQuery(locale))
   const count = useCart().reduce((sum, item) => sum + item.quantity, 0)
-  const other = locale === 'ar' ? 'fr' : 'ar'
+  const [firstCount] = useState(count)
 
   useEffect(() => {
     if (open === 'search') searchField.current?.focus()
@@ -110,14 +119,24 @@ function Header() {
     void navigate(to(text ? `/products?q=${encodeURIComponent(text)}` : '/products'))
   }
 
-  const languageLink = (className: string) => (
-    <Link
-      to={{ pathname: pathname.replace(/^\/\w+/, `/${other}`), search }}
-      aria-label={t.switchLanguage}
-      className={`min-h-11 items-center rounded-control px-3 text-sm font-medium text-navy hover:bg-mint-soft ${className}`}
-    >
-      {t.otherLanguage}
-    </Link>
+  // Codes, so someone who cannot read this page still finds their language.
+  const languageLinks = (className: string) => (
+    <nav aria-label={t.language} className={className}>
+      <ul className="flex items-center">
+        {languages.map((code) => (
+          <li key={code}>
+            <Link
+              to={{ pathname: pathname.replace(/^\/\w+/, `/${code}`), search }}
+              aria-current={code === locale ? 'true' : undefined}
+              className="grid size-11 place-items-center rounded-control text-sm font-medium text-navy uppercase hover:bg-mint-soft aria-[current=true]:font-bold aria-[current=true]:underline aria-[current=true]:decoration-mint-strong aria-[current=true]:decoration-3 aria-[current=true]:underline-offset-8"
+            >
+              {code}
+              <span className="sr-only normal-case">, {t.languages[code]}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 
   return (
@@ -131,13 +150,13 @@ function Header() {
         }
       }}
     >
-      <div className="shell flex min-h-14 flex-wrap items-center gap-1">
+      <div className="shell flex min-h-14 flex-wrap items-center gap-1 max-[23rem]:gap-0 max-[23rem]:[&>.btn-icon]:size-10">
         <Link
           to={to()}
-          className="me-auto flex min-h-11 items-center gap-2 rounded-control ps-1 text-xl font-bold text-navy lg:me-8"
+          className="group me-auto flex min-h-11 items-center gap-2 rounded-control ps-1 text-xl font-bold text-navy max-[26rem]:gap-1.5 max-[26rem]:text-lg lg:me-8"
         >
-          <span aria-hidden="true" className="size-3 rounded-full bg-mint ring-4 ring-navy" />
-          <span className="ps-1">{t.siteName}</span>
+          <LogoMark className="size-8 shrink-0 max-[26rem]:size-7" />
+          {t.siteName}
         </Link>
         <form
           id={searchId}
@@ -159,7 +178,7 @@ function Header() {
             <SearchIcon />
           </button>
         </form>
-        {languageLink('hidden sm:flex')}
+        {languageLinks('hidden sm:block')}
         <button
           ref={searchButton}
           type="button"
@@ -175,6 +194,12 @@ function Header() {
         <WhatsAppLink iconOnly className="btn-icon" />
         <Link
           to={to('/cart')}
+          onClick={(event) => {
+            // Still a link, for a new tab and for the pages where the cart is already shown.
+            if (event.ctrlKey || event.metaKey || event.shiftKey || /\/(cart|checkout)$/.test(pathname)) return
+            event.preventDefault()
+            cartPanel.open()
+          }}
           aria-label={fill(t.cartCount, { n: count })}
           className="btn-icon relative"
         >
@@ -190,8 +215,10 @@ function Header() {
           </svg>
           {count > 0 && (
             <span
+              // The key replays the effect each time something is added.
+              key={count}
               aria-hidden="true"
-              className="absolute end-0 top-0 grid min-w-5 place-items-center rounded-full bg-mint px-1 text-xs font-bold text-navy"
+              className={`${count === firstCount ? '' : 'pop'} absolute end-0 top-0 grid min-w-5 place-items-center rounded-full bg-mint px-1 text-xs font-bold text-navy`}
             >
               {count}
             </span>
@@ -225,7 +252,7 @@ function Header() {
       >
         <div className="shell py-3">
           <NavList links={links} />
-          {languageLink('flex sm:hidden')}
+          {languageLinks('sm:hidden')}
         </div>
       </nav>
       <nav aria-label={t.mainNav} className="hidden lg:block">
@@ -234,7 +261,7 @@ function Header() {
             <li key={link.to}>
               <NavLink
                 to={link.to}
-                className="flex min-h-11 items-center border-b-3 border-transparent text-sm font-medium text-navy hover:border-line aria-[current=page]:border-mint-strong"
+                className="nav-line flex min-h-11 items-center text-sm font-medium text-navy"
               >
                 {link.label}
               </NavLink>
@@ -287,6 +314,7 @@ function Footer({ hasOrderBar }: { hasOrderBar: boolean }) {
       links: [
         ...categories.map(({ slug, name }) => ({ to: to(`/category/${slug}`), label: name })),
         { to: to('/products'), label: t.allProducts },
+        { to: to('/choose'), label: t.guideTitle },
       ],
     },
     {
@@ -304,7 +332,10 @@ function Footer({ hasOrderBar }: { hasOrderBar: boolean }) {
     >
       <div className="shell grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-[2fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
-          <p className="text-xl font-bold">{t.siteName}</p>
+          <p className="group flex items-center gap-2 text-xl font-bold">
+            <LogoMark className="size-9" />
+            {t.siteName}
+          </p>
           <p className="mt-2 max-w-xs text-white/85">{t.tagline}</p>
         </div>
         {columns.map(({ title, links }) => (
@@ -315,7 +346,7 @@ function Footer({ hasOrderBar }: { hasOrderBar: boolean }) {
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="inline-flex min-h-11 items-center text-white/85 underline-offset-4 hover:text-white hover:underline"
+                    className="inline-flex min-h-11 items-center text-white/85 underline-offset-4 transition hover:translate-x-1.5 hover:text-mint hover:underline rtl:hover:-translate-x-1.5"
                   >
                     {link.label}
                   </Link>
@@ -325,6 +356,9 @@ function Footer({ hasOrderBar }: { hasOrderBar: boolean }) {
           </nav>
         ))}
       </div>
+      <p aria-hidden="true" className="wordmark mt-8 overflow-x-clip text-center text-wordmark font-bold whitespace-nowrap text-white/10 transition-colors duration-700 select-none hover:text-mint">
+        {t.siteName}
+      </p>
     </footer>
   )
 }

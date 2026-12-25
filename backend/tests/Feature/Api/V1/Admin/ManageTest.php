@@ -43,6 +43,13 @@ class ManageTest extends TestCase
         $this->postJson('/api/v1/admin/products', $data)->assertJsonValidationErrors('slug');
         $this->patchJson("/api/v1/admin/products/{$id}", ['price' => 260])->assertJsonValidationErrors('old_price');
         $this->patchJson("/api/v1/admin/products/{$id}", ['price' => -1])->assertJsonValidationErrors('price');
+        $this->patchJson("/api/v1/admin/products/{$id}", ['uses' => ['sport', 'flying']])->assertJsonValidationErrors('uses.1');
+        $this->patchJson("/api/v1/admin/products/{$id}", ['uses' => ['sport', 'calls']])->assertJsonPath('data.uses', ['sport', 'calls']);
+        $this->patchJson("/api/v1/admin/products/{$id}", ['uses' => []])->assertJsonPath('data.uses', []);
+        $spec = $data['specs'][0];
+        $this->patchJson("/api/v1/admin/products/{$id}", ['specs' => [[...$spec, 'label_en' => 'A']]])->assertJsonValidationErrors('specs.0.value_en');
+        $this->patchJson("/api/v1/admin/products/{$id}", ['name_en' => 'Product', 'specs' => [[...$spec, 'label_en' => 'A', 'value_en' => 'B']]])
+            ->assertJsonPath('data.name_en', 'Product')->assertJsonPath('data.specs.0.value_en', 'B');
         $this->patchJson("/api/v1/admin/products/{$id}", ['stock' => 99])->assertJsonValidationErrors('stock');
         $this->patchJson("/api/v1/admin/products/{$id}", ['active' => false])->assertOk()->assertJsonPath('data.price', '200.00');
         $this->getJson('/api/v1/admin/products?active=0&q=produit')->assertJsonCount(1, 'data');
@@ -50,6 +57,28 @@ class ManageTest extends TestCase
         $this->postJson("/api/v1/admin/products/{$id}/stock", ['change' => -2])->assertUnprocessable();
         $this->deleteJson("/api/v1/admin/products/{$id}")->assertNoContent();
         $this->assertDatabaseCount('products', 0);
+    }
+
+    public function test_low_stock_lists_visible_products_at_or_under_the_limit(): void
+    {
+        config(['store.low_stock' => 3]);
+        $empty = Product::factory()->create(['stock' => 0]);
+        $low = Product::factory()->create(['stock' => 3]);
+        $enough = Product::factory()->create(['stock' => 4]);
+        $hidden = Product::factory()->create(['stock' => 0, 'active' => false]);
+
+        $products = $this->getJson('/api/v1/admin/products?low_stock=1&sort=stock')->assertOk()->assertJsonPath('meta.total', 2);
+        $this->assertSame([$empty->id, $low->id], $products->json('data.*.id'));
+        $this->assertSame([true, true], $products->json('data.*.low_stock'));
+
+        $this->getJson('/api/v1/admin/products')->assertJsonCount(4, 'data');
+        $this->getJson("/api/v1/admin/products/{$enough->id}")->assertJsonPath('data.low_stock', false);
+        $this->getJson("/api/v1/admin/products/{$hidden->id}")->assertJsonPath('data.low_stock', false);
+
+        $this->postJson("/api/v1/admin/products/{$low->id}/stock", ['change' => 1])->assertJsonPath('data.low_stock', false);
+        $this->getJson('/api/v1/admin/products?low_stock=1')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/admin/products?low_stock=maybe')->assertJsonValidationErrors('low_stock');
+        $this->assertArrayNotHasKey('low_stock', $this->getJson('/api/v1/products')->json('data.0'));
     }
 
     public function test_an_ordered_product_is_kept(): void
@@ -110,7 +139,7 @@ class ManageTest extends TestCase
         $this->postJson("/api/v1/admin/orders/{$order->id}/review-link")->assertCreated();
     }
 
-    public function test_reviews_can_be_approved_but_not_written_or_edited(): void
+    public function test_reviews_can_be_approved_but_not_edited_or_written_without_an_order(): void
     {
         $review = Review::factory()->create(['rating' => 2]);
 
@@ -120,6 +149,28 @@ class ManageTest extends TestCase
         $this->getJson('/api/v1/admin/reviews?review_status=pending')->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/admin/reviews?review_status=approved')->assertJsonCount(1, 'data');
         $this->postJson('/api/v1/admin/reviews', [])->assertMethodNotAllowed();
+    }
+
+    public function test_a_review_told_to_the_store_needs_a_delivered_order(): void
+    {
+        [$product, $other] = Product::factory(2)->create();
+        $order = Order::factory()->create();
+        $order->stockLines()->create(['product_id' => $product->id, 'quantity' => 1]);
+        $url = "/api/v1/admin/orders/{$order->id}/reviews";
+        $review = ['product_id' => $product->id, 'customer_name' => 'Sara', 'rating' => 2, 'comment' => 'Son faible', 'from_store' => false];
+
+        $this->postJson($url, $review)->assertConflict();
+        $order->update(['status' => OrderStatus::Delivered]);
+        $this->getJson("/api/v1/admin/orders/{$order->id}")->assertJsonPath('data.reviewable_products.0.id', $product->id);
+        $this->postJson($url, ['product_id' => $other->id] + $review)->assertJsonValidationErrors('product_id');
+        $this->postJson($url, ['rating' => 6] + $review)->assertJsonValidationErrors('rating');
+        $this->assertDatabaseCount('reviews', 0);
+
+        $this->postJson($url, $review)->assertCreated()->assertJsonPath('data.from_store', true)->assertJsonPath('data.approved', true);
+        $this->postJson($url, $review)->assertConflict();
+        $this->getJson("/api/v1/admin/orders/{$order->id}")->assertJsonCount(0, 'data.reviewable_products');
+        $this->getJson('/api/v1/reviews')->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.from_store', true)->assertJsonPath('data.0.rating', 2);
     }
 
     public function test_reviews_are_only_hidden_as_spam_or_abuse(): void

@@ -1,9 +1,10 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { Layout } from './components/Layout'
-import { NotFound, Skeleton } from './components/ui'
+import { PageLoader } from './components/Motion'
+import { NotFound } from './components/ui'
 import type { InfoPageName } from './content/types'
-import type { Locale } from './i18n'
+import { languages, type Locale } from './i18n'
 import { CrashPage } from './pages/CrashPage'
 
 /** Each page is downloaded only when it is opened. */
@@ -25,6 +26,7 @@ const pages = (): RouteObject[] => [
   { path: 'category/:slug', ...category() },
   { path: 'product/:slug', ...page(async () => (await import('./pages/ProductPage')).ProductPage) },
   { path: 'pack/:slug', ...page(async () => (await import('./pages/PackPage')).PackPage) },
+  { path: 'choose', ...page(async () => (await import('./pages/GuidePage')).GuidePage) },
   { path: 'cart', ...page(async () => (await import('./pages/CartPage')).CartPage) },
   { path: 'checkout', ...page(async () => (await import('./pages/CheckoutPage')).CheckoutPage) },
   { path: 'thank-you', ...page(async () => (await import('./pages/ThankYouPage')).ThankYouPage) },
@@ -45,19 +47,14 @@ const localeRoutes = (locale: Locale): RouteObject => ({
   children: [
     {
       errorElement: <CrashPage />,
-      hydrateFallbackElement: (
-        <div className="shell min-h-dvh py-6">
-          <Skeleton className="h-96" />
-        </div>
-      ),
+      hydrateFallbackElement: <PageLoader />,
       children: pages(),
     },
   ],
 })
 
 export const router = createBrowserRouter([
-  localeRoutes('ar'),
-  localeRoutes('fr'),
+  ...languages.map(localeRoutes),
   {
     // Its own download: customers never fetch the admin code.
     path: '/admin/*',

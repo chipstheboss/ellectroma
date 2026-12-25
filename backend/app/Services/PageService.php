@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Languages;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
@@ -93,6 +94,10 @@ class PageService
         return match (true) {
             $path === '' => $this->home(),
             $path === 'products' => $this->category(null, $query),
+            $path === 'choose' => [
+                'title' => __('pages.choose.0'), 'description' => __('pages.choose.1'), 'file' => 'GuidePage',
+                'data' => $query === [] ? [[['/guide'], $this->store->guide([])['data']]] : [],
+            ],
             isset(self::PRIVATE_PAGES[$path]) => [
                 'title' => __("pages.{$path}"), 'private' => true, 'file' => self::PRIVATE_PAGES[$path],
             ],
@@ -205,15 +210,14 @@ class PageService
         $image = isset($page['image']) ? ImageService::shareUrl($page['image']['url']) : config('app.url')."/build/share-{$locale}.png";
         $tags = [
             '<link data-page rel="canonical" href="'.e($url($locale)).'">',
-            '<link data-page rel="alternate" hreflang="ar" href="'.e($url('ar')).'">',
-            '<link data-page rel="alternate" hreflang="fr" href="'.e($url('fr')).'">',
+            ...array_map(fn ($language) => '<link data-page rel="alternate" hreflang="'.$language.'" href="'.e($url($language)).'">', Languages::ALL),
             '<link data-page rel="alternate" hreflang="x-default" href="'.e($url('ar')).'">',
         ];
 
         foreach ([
             'og:type' => 'website',
             'og:site_name' => __('pages.site'),
-            'og:locale' => "{$locale}_MA",
+            'og:locale' => $locale === 'en' ? 'en_US' : "{$locale}_MA",
             'og:title' => $page['title'] ?? $title,
             'og:description' => $description,
             'og:url' => $url($locale),

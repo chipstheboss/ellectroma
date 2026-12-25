@@ -3,10 +3,12 @@
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CityController;
+use App\Http\Controllers\Api\V1\GuideController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PackController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\RecommendationController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\ReviewLinkController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +24,8 @@ Route::middleware(['throttle:public', 'cache.headers:public;max_age=60'])->group
     Route::get('/products/{slug}', [ProductController::class, 'show']);
     Route::get('/packs', [PackController::class, 'index']);
     Route::get('/packs/{slug}', [PackController::class, 'show']);
+    Route::get('/recommendations', RecommendationController::class);
+    Route::get('/guide', GuideController::class);
     Route::get('/cities', [CityController::class, 'index']);
     Route::get('/reviews', [ReviewController::class, 'index']);
 });
@@ -61,6 +65,7 @@ Route::prefix('admin')->middleware(EnsureFrontendRequestsAreStateful::class)->gr
         Route::get('/orders/export', [Admin\OrderController::class, 'export']);
         Route::apiResource('orders', Admin\OrderController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::post('/orders/{order}/status', [Admin\OrderController::class, 'changeStatus']);
+        Route::post('/orders/{order}/reviews', [Admin\OrderController::class, 'recordReview']);
         Route::post('/orders/{order}/review-link', [Admin\OrderController::class, 'reviewLink']);
     });
 });

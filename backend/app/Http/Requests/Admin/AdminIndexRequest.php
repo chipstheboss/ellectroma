@@ -17,6 +17,7 @@ class AdminIndexRequest extends FormRequest
             'city_id' => ['nullable', 'integer'],
             'category' => ['nullable', 'string', 'max:255'],
             'active' => ['nullable', 'boolean'],
+            'low_stock' => ['nullable', 'boolean'],
             'review_status' => ['nullable', Rule::in(['pending', 'approved', 'hidden'])],
             'sort' => ['nullable', Rule::in(['newest', 'price_asc', 'price_desc', 'name', 'stock'])],
             'from' => ['nullable', 'date_format:Y-m-d'],

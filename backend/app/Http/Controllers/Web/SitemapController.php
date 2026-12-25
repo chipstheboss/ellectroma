@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Pack;
 use App\Models\Product;
 use App\Services\PageService;
+use App\Support\Languages;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -16,10 +17,10 @@ class SitemapController extends Controller
         return response("User-agent: *\nDisallow:\n\nSitemap: ".config('app.url')."/sitemap.xml\n", 200, ['Content-Type' => 'text/plain']);
     }
 
-    /** Every public page in both languages. */
+    /** Every public page in every language. */
     public function sitemap(): Response
     {
-        $pages = array_fill_keys(['', 'products', ...PageService::INFO_PAGES], null);
+        $pages = array_fill_keys(['', 'products', 'choose', ...PageService::INFO_PAGES], null);
         foreach (Category::orderBy('id')->pluck('slug') as $slug) {
             $pages["category/{$slug}"] = null;
         }
@@ -33,10 +34,10 @@ class SitemapController extends Controller
             .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
         foreach ($pages as $path => $changed) {
             $links = '';
-            foreach (['ar', 'fr'] as $locale) {
+            foreach (Languages::ALL as $locale) {
                 $links .= '<xhtml:link rel="alternate" hreflang="'.$locale.'" href="'.e(PageService::address($locale, $path)).'"/>';
             }
-            foreach (['ar', 'fr'] as $locale) {
+            foreach (Languages::ALL as $locale) {
                 $xml .= '<url><loc>'.e(PageService::address($locale, $path)).'</loc>'
                     .($changed ? "<lastmod>{$changed}</lastmod>" : '').$links."</url>\n";
             }

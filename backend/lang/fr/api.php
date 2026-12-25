@@ -16,6 +16,7 @@ return [
     'review_not_delivered' => 'Seule une commande livrée peut être évaluée.',
     'review_link_used' => 'Ce lien a déjà été utilisé.',
     'review_wrong_product' => 'Ce produit ne fait pas partie de la commande.',
+    'review_exists' => 'Ce produit a déjà un avis pour cette commande.',
     'review_thanks' => 'Merci. Votre avis sera publié après vérification.',
     'order_has_reviews' => 'Impossible de supprimer une commande qui a des avis.',
     'city_after_shipping' => 'La ville ne peut plus changer après l’expédition.',

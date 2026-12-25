@@ -10,7 +10,9 @@ use App\Models\PackItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Review;
+use App\Support\Languages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -95,6 +97,34 @@ class CatalogTest extends TestCase
         $this->getJson("/api/v1/products/{$product->slug}")
             ->assertJsonPath('data.reviews_count', 1)->assertJsonPath('data.rating_average', fn ($value) => $value == 4);
         $this->getJson("/api/v1/reviews?product={$product->slug}")->assertJsonCount(1, 'data')->assertJsonPath('data.0.rating', 4);
+    }
+
+    public function test_english_uses_its_own_text_and_never_french_descriptions(): void
+    {
+        $spec = ['label_ar' => 'أ', 'label_fr' => 'Capacité', 'value_ar' => 'ب', 'value_fr' => 'Grande'];
+        Product::factory()->create(['slug' => 'full', 'name_fr' => 'Casque', 'name_en' => 'Headphones', 'description_fr' => 'Bon', 'description_en' => 'Good',
+            'specs' => [[...$spec, 'label_en' => 'Capacity', 'value_en' => 'Large'], $spec]]);
+        Product::factory()->create(['slug' => 'partial', 'name_fr' => 'Batterie', 'description_fr' => 'Fine', 'specs' => [$spec]]);
+        $this->withHeader('Accept-Language', 'en');
+
+        $this->getJson('/api/v1/products/full')->assertHeader('Content-Language', 'en')->assertJsonPath('data.name', 'Headphones')
+            ->assertJsonPath('data.description', 'Good')->assertJsonPath('data.specs', [['label' => 'Capacity', 'value' => 'Large']]);
+        // Without an English name the product can still be sold.
+        $this->getJson('/api/v1/products/partial')->assertJsonPath('data.name', 'Batterie')
+            ->assertJsonPath('data.description', null)->assertJsonPath('data.specs', []);
+        $this->assertSame(['partial', 'full'], array_column($this->getJson('/api/v1/products?sort=name')->json('data'), 'slug'));
+        $this->getJson('/api/v1/products?q=headph')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/products?min_price=x')->assertUnprocessable()->assertJsonPath('errors.min_price.0', 'The lowest price field must be a number.');
+    }
+
+    public function test_every_language_has_the_same_messages(): void
+    {
+        $keys = fn (string $language, string $file) => array_keys(Arr::dot(require lang_path("{$language}/{$file}.php")));
+        foreach (['api', 'export', 'pages', 'validation'] as $file) {
+            foreach (Languages::ALL as $language) {
+                $this->assertEqualsCanonicalizing($keys('fr', $file), $keys($language, $file), "{$language}/{$file}");
+            }
+        }
     }
 
     public function test_best_sellers_come_from_real_sales_only(): void

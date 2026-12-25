@@ -8,6 +8,7 @@ import type { Line } from '../cart/useCartLines'
 import { cents, useLocale } from '../i18n'
 import { contentId, useStoreEvent } from '../pixels'
 import { CityField } from './CityField'
+import { Equalizer } from './Motion'
 import { Quantity } from './ui'
 
 type Field = 'name' | 'phone' | 'city_id' | 'address'
@@ -274,7 +275,10 @@ export function OrderForm({
         className="btn btn-primary min-h-14 w-full px-2 sm:text-lg"
       >
         {order.isPending ? (
-          t.sending
+          <>
+            <Equalizer />
+            {t.sending}
+          </>
         ) : (
           <>
             <span>{t.confirmOrder}</span>
@@ -286,7 +290,8 @@ export function OrderForm({
           </>
         )}
       </button>
-      <p className="text-center text-sm">{t.privacyNote}</p>
+      <p className="text-center font-medium text-navy">{t.payNothingNow}</p>
+      <p className="-mt-2 text-center text-sm">{t.privacyNote}</p>
     </form>
   )
 }

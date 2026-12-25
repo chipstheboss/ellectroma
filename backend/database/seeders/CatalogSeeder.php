@@ -9,6 +9,36 @@ use Illuminate\Database\Seeder;
 
 class CatalogSeeder extends Seeder
 {
+    /** French => English for the starter texts below. */
+    private const ENGLISH = [
+        'Écouteurs sans fil' => 'Wireless earbuds',
+        'Écouteurs sans fil compacts' => 'Compact wireless earbuds',
+        'Écouteurs de sport avec crochet' => 'Sport earbuds with ear hooks',
+        'Casques audio' => 'Headphones',
+        'Casque sans fil pliable' => 'Foldable wireless headphones',
+        'Casque filaire' => 'Wired headphones',
+        'Montres connectées' => 'Smartwatches',
+        'Montre connectée ronde' => 'Round smartwatch',
+        'Montre connectée carrée' => 'Square smartwatch',
+        'Batteries externes' => 'Power banks',
+        'Batterie externe 10 000 mAh' => '10,000 mAh power bank',
+        'Batterie externe 20 000 mAh' => '20,000 mAh power bank',
+        'Format' => 'Design',
+        'Intra-auriculaire' => 'In-ear',
+        'Crochet tour d’oreille' => 'Ear hook',
+        'Pliable' => 'Foldable',
+        'Connexion' => 'Connection',
+        'Filaire' => 'Wired',
+        'Forme de l’écran' => 'Screen shape',
+        'Ronde' => 'Round',
+        'Carrée' => 'Square',
+        'Capacité' => 'Capacity',
+        '10 000 mAh' => '10,000 mAh',
+        '20 000 mAh' => '20,000 mAh',
+        'Pack voyage' => 'Travel pack',
+        'Pack sport' => 'Sport pack',
+    ];
+
     public function run(): void
     {
         $this->seedProducts();
@@ -41,6 +71,7 @@ class CatalogSeeder extends Seeder
             $category = Category::firstOrCreate(['slug' => $slug], [
                 'name_ar' => $nameAr,
                 'name_fr' => $nameFr,
+                'name_en' => self::ENGLISH[$nameFr],
                 'position' => $index + 1,
             ]);
 
@@ -49,11 +80,14 @@ class CatalogSeeder extends Seeder
                     'category_id' => $category->id,
                     'name_ar' => $productAr,
                     'name_fr' => $productFr,
+                    'name_en' => self::ENGLISH[$productFr],
                     'specs' => [[
                         'label_ar' => $labelAr,
                         'label_fr' => $labelFr,
+                        'label_en' => self::ENGLISH[$labelFr],
                         'value_ar' => $valueAr,
                         'value_fr' => $valueFr,
+                        'value_en' => self::ENGLISH[$valueFr],
                     ]],
                     'price' => $price,
                     'cost_price' => $cost,
@@ -75,6 +109,7 @@ class CatalogSeeder extends Seeder
             $pack = Pack::firstOrCreate(['slug' => $slug], [
                 'name_ar' => $nameAr,
                 'name_fr' => $nameFr,
+                'name_en' => self::ENGLISH[$nameFr],
                 'price' => $price,
                 'active' => true,
             ]);

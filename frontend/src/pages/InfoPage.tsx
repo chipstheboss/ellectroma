@@ -6,14 +6,17 @@ import { LoadError, PageMeta, Skeleton, Text } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { business, TO_FILL } from '../config/business'
 import { ar } from '../content/ar'
+import { en } from '../content/en'
 import { fr } from '../content/fr'
 import type { InfoPageName } from '../content/types'
 import { useLocale } from '../i18n'
 
+const contents = { ar, fr, en }
+
 /** Contact, delivery, returns, privacy and terms. */
 export function InfoPage({ name }: { name: InfoPageName }) {
   const { t, locale } = useLocale()
-  const { intro, sections } = (locale === 'ar' ? ar : fr)[name]
+  const { intro, sections } = contents[locale][name]
 
   return (
     <div className="shell max-w-3xl py-8">
@@ -44,13 +47,13 @@ function ContactLinks() {
     {
       label: t.whatsapp,
       value: business.whatsapp && (
-        <WhatsAppLink className="link inline-flex items-center gap-2" />
+        <WhatsAppLink className="link inline-flex min-h-11 items-center gap-2" />
       ),
     },
     {
       label: t.phone,
       value: business.phone && (
-        <a className="link" dir="ltr" href={`tel:${business.phone.replace(/[^\d+]/g, '')}`}>
+        <a className="link inline-flex min-h-11 items-center" dir="ltr" href={`tel:${business.phone.replace(/[^\d+]/g, '')}`}>
           {business.phone}
         </a>
       ),
@@ -58,18 +61,18 @@ function ContactLinks() {
     {
       label: t.email,
       value: business.email && (
-        <a className="link" dir="ltr" href={`mailto:${business.email}`}>
+        <a className="link inline-flex min-h-11 items-center wrap-anywhere" dir="ltr" href={`mailto:${business.email}`}>
           {business.email}
         </a>
       ),
     },
   ]
   return (
-    <dl className="card mb-4 grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-3 p-5">
+    <dl className="card mb-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 p-5 sm:gap-x-6">
       {rows.map(({ label, value }) => (
         <div key={label} className="contents">
           <dt className="font-medium text-navy">{label}</dt>
-          <dd>{value || <Text>{TO_FILL}</Text>}</dd>
+          <dd className="min-w-0">{value || <Text>{TO_FILL}</Text>}</dd>
         </div>
       ))}
     </dl>

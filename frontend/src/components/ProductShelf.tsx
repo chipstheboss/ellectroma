@@ -1,5 +1,6 @@
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { fill, useLocale } from '../i18n'
+import { CardSkeleton } from './Cards'
 import { Skeleton } from './ui'
 
 /** Card widths leave part of the next card visible, so people know there is more. */
@@ -86,7 +87,7 @@ export function ProductShelf({
   )
 
   return (
-    <section aria-labelledby={id} className="mt-section lg:mt-section-lg">
+    <section aria-labelledby={id} className="reveal mt-section lg:mt-section-lg">
       <div className="shell mb-6 flex items-end justify-between gap-4">
         <div>
           <h2 id={id} className="text-section lg:text-section-lg">
@@ -106,7 +107,18 @@ export function ProductShelf({
       </div>
       {loading ? (
         <div className="shell flex gap-shelf overflow-hidden">
-          <Skeleton count={4} className={`shrink-0 ${size === 'category' ? 'aspect-4/5' : 'aspect-3/5'} ${widths[size]}`} />
+          {size === 'category' ? (
+            <Skeleton count={4} className={`aspect-4/5 shrink-0 lg:aspect-auto lg:h-28 ${widths[size]}`} />
+          ) : (
+            <>
+              <Skeleton count={0} />
+              {[0, 1, 2, 3].map((index) => (
+                <div key={index} className={`shrink-0 ${widths[size]}`}>
+                  <CardSkeleton index={index} />
+                </div>
+              ))}
+            </>
+          )}
         </div>
       ) : (
         <ul ref={list} className="shelf">

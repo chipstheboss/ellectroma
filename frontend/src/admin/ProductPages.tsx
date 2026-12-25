@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { Picture } from '../components/Art'
-import { useOne, usePage, useSend, type AdminCategory, type AdminProduct } from './api'
+import { useLowStockCount, useOne, usePage, useSend, type AdminCategory, type AdminProduct } from './api'
 import { text, useFilters } from './helpers'
 import { ProductImages } from './images'
 import { fill, useAdmin } from './text'
@@ -13,9 +13,12 @@ export function ProductsPage() {
   const { a, name, money } = useAdmin()
   const { get, set } = useFilters()
   const sort = sorts.find((value) => value === get('sort')) ?? 'newest'
+  const low = get('low_stock') === '1'
+  const lowCount = useLowStockCount()
   const products = usePage<AdminProduct>('/admin/products', {
     q: get('q').slice(0, 100),
     sort,
+    low_stock: low ? 1 : undefined,
     page: get('page'),
   })
   const [stockOf, setStockOf] = useState<AdminProduct>()
@@ -30,6 +33,16 @@ export function ProductsPage() {
       }
     >
       <SearchBox label={a.search} />
+      {(low || lowCount > 0) && (
+        <button
+          type="button"
+          aria-pressed={low}
+          className="mt-3 min-h-11 rounded-full border border-danger bg-red-50 px-4 font-medium text-danger aria-pressed:bg-danger aria-pressed:text-white"
+          onClick={() => set({ low_stock: low ? '' : '1' })}
+        >
+          {fill(a.lowStockCount, { n: lowCount })}
+        </button>
+      )}
       <div className="my-3">
         <Tabs
           label={a.position}
@@ -62,11 +75,14 @@ export function ProductsPage() {
                     </p>
                     <button
                       type="button"
-                      className={`relative z-10 mt-1 min-h-11 rounded-full border px-4 font-medium ${product.stock === 0 ? 'border-danger text-danger' : 'border-field text-navy'}`}
+                      className={`relative z-10 mt-1 min-h-11 rounded-full border px-4 font-medium ${product.stock === 0 || product.low_stock ? 'border-danger text-danger' : 'border-field text-navy'}`}
                       onClick={() => setStockOf(product)}
                     >
                       {a.stock}: {product.stock}
                     </button>
+                    {product.low_stock && (
+                      <p className="mt-1 text-sm font-medium text-danger">{product.stock === 0 ? a.outOfStock : a.lowStock}</p>
+                    )}
                   </div>
                 </li>
               ))}
@@ -142,8 +158,8 @@ const toSlug = (value: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-/** French name and address. The address follows the name until the first save. */
-export function NameFields({ item }: { item?: { name_ar: string; name_fr: string; slug: string } }) {
+/** Names and address. The address follows the name until the first save. */
+export function NameFields({ item }: { item?: { name_ar: string; name_fr: string; name_en: string | null; slug: string } }) {
   const { a } = useAdmin()
   const [slug, setSlug] = useState(item?.slug ?? '')
   return (
@@ -159,12 +175,14 @@ export function NameFields({ item }: { item?: { name_ar: string; name_fr: string
         defaultValue={item?.name_fr}
         onChange={(event) => !item && setSlug(toSlug(event.target.value))}
       />
+      <Field label={a.nameEn} name="name_en" dir="ltr" lang="en" hint={a.nameEnHint} maxLength={255} defaultValue={item?.name_en ?? ''} />
       <Field label={a.slug} name="slug" hint={a.slugHint} dir="ltr" required maxLength={255} value={slug} onChange={(event) => setSlug(event.target.value)} />
     </>
   )
 }
 
-const specFields = ['label_ar', 'label_fr', 'value_ar', 'value_fr'] as const
+const uses = ['sport', 'calls', 'music', 'travel', 'work', 'battery', 'compact'] as const satisfies AdminProduct['uses']
+const specFields = ['label_ar', 'label_fr', 'label_en', 'value_ar', 'value_fr', 'value_en'] as const
 
 function ProductForm({ product }: { product?: AdminProduct }) {
   const { a, name } = useAdmin()
@@ -180,19 +198,22 @@ function ProductForm({ product }: { product?: AdminProduct }) {
   const specLabels = {
     label_ar: a.specLabelAr,
     label_fr: a.specLabelFr,
+    label_en: a.specLabelEn,
     value_ar: a.specValueAr,
     value_fr: a.specValueFr,
+    value_en: a.specValueEn,
   }
 
   const submit = (data: FormData) => {
     setSaved(false)
     const body: Record<string, unknown> = {
       active: data.get('active') === 'on',
+      uses: data.getAll('uses'),
       specs: specs.map(({ key }) =>
         Object.fromEntries(specFields.map((field) => [field, text(data, `spec-${key}-${field}`)])),
       ),
     }
-    for (const field of ['name_ar', 'name_fr', 'slug', 'category_id', 'description_ar', 'description_fr', 'box_contents_ar', 'box_contents_fr', 'warranty_months', 'price', 'old_price', 'cost_price']) {
+    for (const field of ['name_ar', 'name_fr', 'name_en', 'slug', 'category_id', 'description_ar', 'description_fr', 'description_en', 'box_contents_ar', 'box_contents_fr', 'box_contents_en', 'warranty_months', 'price', 'old_price', 'cost_price']) {
       body[field] = text(data, field)
     }
     if (!product) body.stock = text(data, 'stock') ?? 0
@@ -238,10 +259,24 @@ function ProductForm({ product }: { product?: AdminProduct }) {
               </div>
               {!product && <Field label={a.stockStart} name="stock" type="number" inputMode="numeric" min={0} defaultValue={0} />}
               <Field label={a.warranty} name="warranty_months" hint={a.warrantyHint} type="number" inputMode="numeric" min={0} max={120} defaultValue={product?.warranty_months ?? ''} />
+              <fieldset>
+                <legend className="font-medium text-navy">{a.bestFor}</legend>
+                <p className="text-sm">{a.bestForHint}</p>
+                <div className="mt-1 grid sm:grid-cols-2">
+                  {uses.map((use) => (
+                    <label key={use} className="flex min-h-12 items-center gap-3 text-navy">
+                      <input type="checkbox" name="uses" value={use} defaultChecked={product?.uses.includes(use)} className="size-6 accent-navy" />
+                      {a.uses[use]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <Area label={a.descriptionAr} name="description_ar" dir="rtl" lang="ar" maxLength={5000} defaultValue={product?.description_ar ?? ''} />
               <Area label={a.descriptionFr} name="description_fr" dir="ltr" lang="fr" maxLength={5000} defaultValue={product?.description_fr ?? ''} />
+              <Area label={a.descriptionEn} name="description_en" dir="ltr" lang="en" maxLength={5000} defaultValue={product?.description_en ?? ''} />
               <Area label={a.boxAr} name="box_contents_ar" dir="rtl" lang="ar" maxLength={2000} defaultValue={product?.box_contents_ar ?? ''} />
               <Area label={a.boxFr} name="box_contents_fr" dir="ltr" lang="fr" maxLength={2000} defaultValue={product?.box_contents_fr ?? ''} />
+              <Area label={a.boxEn} name="box_contents_en" dir="ltr" lang="en" maxLength={2000} defaultValue={product?.box_contents_en ?? ''} />
               <h2 className="text-lg">{a.specs}</h2>
               {specs.map((spec, index) => (
                 <fieldset key={spec.key} className="grid gap-3 rounded-2xl border border-line p-3 sm:grid-cols-2">
@@ -252,9 +287,9 @@ function ProductForm({ product }: { product?: AdminProduct }) {
                       label={specLabels[field]}
                       name={`spec-${spec.key}-${field}`}
                       dir={field.endsWith('ar') ? 'rtl' : 'ltr'}
-                      required
+                      required={!field.endsWith('en')}
                       maxLength={255}
-                      defaultValue={spec[field]}
+                      defaultValue={spec[field] ?? ''}
                     />
                   ))}
                   <button type="button" className="min-h-11 justify-self-start font-medium text-danger underline underline-offset-4" onClick={() => setSpecs(specs.filter((other) => other !== spec))}>
@@ -269,7 +304,7 @@ function ProductForm({ product }: { product?: AdminProduct }) {
                   onClick={() =>
                     setSpecs([
                       ...specs,
-                      { key: Math.max(-1, ...specs.map((spec) => spec.key)) + 1, label_ar: '', label_fr: '', value_ar: '', value_fr: '' },
+                      { key: Math.max(-1, ...specs.map((spec) => spec.key)) + 1, label_ar: '', label_fr: '', label_en: '', value_ar: '', value_fr: '', value_en: '' },
                     ])
                   }
                 >

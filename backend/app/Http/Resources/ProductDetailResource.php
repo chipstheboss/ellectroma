@@ -20,12 +20,13 @@ class ProductDetailResource extends JsonResource
 
         return [
             ...(new ProductResource($this->resource))->toArray($request),
-            'description' => $this->{"description_{$locale}"},
-            'box_contents' => $this->{"box_contents_{$locale}"},
-            'specs' => array_map(fn (array $spec) => [
-                'label' => $spec["label_{$locale}"],
-                'value' => $spec["value_{$locale}"],
-            ], $this->specs),
+            'description' => $this->translated('description'),
+            'box_contents' => $this->translated('box_contents'),
+            // A line without its text in this language is left out.
+            'specs' => collect($this->specs)
+                ->filter(fn (array $spec) => isset($spec["label_{$locale}"], $spec["value_{$locale}"]))
+                ->map(fn (array $spec) => ['label' => $spec["label_{$locale}"], 'value' => $spec["value_{$locale}"]])
+                ->values()->all(),
             'warranty_months' => $this->warranty_months,
             'reviews_count' => $this->approved_reviews_count,
             // Null until there is a real approved review.

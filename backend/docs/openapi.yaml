@@ -132,6 +132,43 @@ paths:
             application/json: {schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Pack"}}}}
         "404": {$ref: "#/components/responses/NotFound"}
         "429": {$ref: "#/components/responses/TooMany"}
+  /recommendations:
+    get:
+      tags: [Store]
+      operationId: listRecommendations
+      summary: Suggest products, and a cheaper pack if there is one, for a cart
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: "products[]", in: query, schema: {type: array, maxItems: 20, items: {type: string}}, description: Slugs of the products in the cart}
+        - {name: "packs[]", in: query, schema: {type: array, maxItems: 20, items: {type: string}}, description: Slugs of the packs in the cart}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Recommendations"}}}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+  /guide:
+    get:
+      tags: [Store]
+      operationId: getGuide
+      summary: Help a visitor choose, with fixed rules, from what they need and their budget
+      security: []
+      parameters:
+        - {$ref: "#/components/parameters/AcceptLanguage"}
+        - {name: category, in: query, schema: {type: string}, description: Category slug}
+        - {name: use, in: query, schema: {$ref: "#/components/schemas/ProductUse"}}
+        - {name: budget, in: query, schema: {type: integer, minimum: 1, maximum: 99999}, description: Highest price in MAD}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/Guide"}}}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
   /cities:
     get:
       tags: [Store]
@@ -451,6 +488,7 @@ paths:
         - {name: q, in: query, schema: {type: string}}
         - {name: category, in: query, schema: {type: string}, description: Category slug}
         - {name: active, in: query, schema: {type: integer, enum: [0, 1]}}
+        - {name: low_stock, in: query, schema: {type: integer, enum: [0, 1]}, description: Only visible products at or under the low stock limit}
         - name: sort
           in: query
           schema: {type: string, enum: [newest, price_asc, price_desc, name, stock], default: newest}
@@ -1063,6 +1101,39 @@ paths:
         "422": {$ref: "#/components/responses/Invalid"}
         "429": {$ref: "#/components/responses/TooMany"}
       parameters: [{$ref: "#/components/parameters/Xsrf"}]
+  "/admin/orders/{order}/reviews":
+    parameters: [{name: order, in: path, required: true, schema: {type: integer}}]
+    post:
+      tags: [Admin]
+      operationId: adminRecordReview
+      summary: Record a review the customer of a delivered order gave to the store
+      description: Published at once and marked from_store. Any product of the order can have one review.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, customer_name, rating]
+              properties:
+                product_id: {type: integer}
+                customer_name: {type: string, minLength: 2, maxLength: 60}
+                rating: {type: integer, minimum: 1, maximum: 5}
+                comment: {type: [string, "null"], maxLength: 1000}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/AdminReview"}}}
+        "401": {$ref: "#/components/responses/Unauthorized"}
+        "403": {$ref: "#/components/responses/Forbidden"}
+        "404": {$ref: "#/components/responses/NotFound"}
+        "409": {$ref: "#/components/responses/Conflict"}
+        "419": {$ref: "#/components/responses/CsrfMismatch"}
+        "422": {$ref: "#/components/responses/Invalid"}
+        "429": {$ref: "#/components/responses/TooMany"}
+      parameters: [{$ref: "#/components/parameters/Xsrf"}]
   "/admin/orders/{order}/review-link":
     parameters: [{name: order, in: path, required: true, schema: {type: integer}}]
     post:
@@ -1072,7 +1143,7 @@ paths:
       description: The link is only shown in this response. Creating another one replaces an unused link.
       requestBody:
         content:
-          application/json: {schema: {type: object, properties: {locale: {type: string, enum: [ar, fr], default: ar}}}}
+          application/json: {schema: {type: object, properties: {locale: {type: string, enum: [ar, fr, en], default: ar}}}}
       responses:
         "201":
           description: Created
@@ -1136,6 +1207,7 @@ paths:
                   description: "JPG, PNG or WebP. At most 5 MB and 4000 x 4000 pixels."
                 alt_ar: {type: [string, "null"]}
                 alt_fr: {type: [string, "null"]}
+                alt_en: {type: [string, "null"]}
                 position: {type: integer, minimum: 0}
       responses:
         "201":
@@ -1170,6 +1242,7 @@ paths:
               properties:
                 alt_ar: {type: [string, "null"]}
                 alt_fr: {type: [string, "null"]}
+                alt_en: {type: [string, "null"]}
                 position: {type: integer, minimum: 0}
       responses:
         "200":
@@ -1264,7 +1337,7 @@ paths:
 components:
   securitySchemes: {session: {type: apiKey, in: cookie, name: ellectroma-session, description: Set by /admin/login}}
   parameters:
-    AcceptLanguage: {name: Accept-Language, in: header, schema: {type: string, enum: [ar, fr], default: ar}}
+    AcceptLanguage: {name: Accept-Language, in: header, schema: {type: string, enum: [ar, fr, en], default: ar}}
     Xsrf:
       name: X-XSRF-TOKEN
       in: header
@@ -1327,6 +1400,48 @@ components:
             type: object
             required: [url, small_url, alt]
             properties: {url: {type: string, format: uri}, small_url: {type: string, format: uri, description: At most 480 pixels wide}, alt: {type: string}}
+    Recommendations:
+      type: object
+      required: [products, pack_offer]
+      properties:
+        products:
+          type: array
+          description: Best first. Never in the cart, always in stock.
+          items:
+            type: object
+            required: [reason, with, product]
+            properties:
+              reason: {type: string, enum: [bought_together, same_pack, other], description: bought_together needs at least 3 real orders}
+              with: {type: [string, "null"], description: "For same_pack, the name of the cart product it is sold with"}
+              product: {$ref: "#/components/schemas/Product"}
+        pack_offer:
+          description: A pack containing products of the cart, only when it costs less than its products
+          oneOf:
+            - type: object
+              required: [pack, saving]
+              properties:
+                pack: {$ref: "#/components/schemas/Pack"}
+                saving: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["49.00"], description: Amount in MAD}
+            - {type: "null"}
+    ProductUse: {type: string, enum: [sport, calls, music, travel, work, battery, compact], description: What a product is best for}
+    Guide:
+      type: object
+      required: [categories, uses, budgets, total, products]
+      properties:
+        categories: {type: array, items: {$ref: "#/components/schemas/Category"}, description: Categories with something in stock}
+        uses: {type: array, items: {$ref: "#/components/schemas/ProductUse"}, description: Uses with something in stock in the chosen category}
+        budgets: {type: array, items: {type: integer}, description: Up to three useful price limits in MAD for the chosen category and use}
+        total: {type: integer, description: How many products match every answer}
+        products:
+          type: array
+          maxItems: 3
+          description: Most sold first, then cheapest. Always in stock and matching every answer.
+          items:
+            type: object
+            required: [reasons, product]
+            properties:
+              reasons: {type: array, items: {type: string, enum: [use, budget, best_selling, cheapest]}, description: best_selling and cheapest compare the products in this list}
+              product: {$ref: "#/components/schemas/Product"}
     ProductDetail:
       allOf:
         - {$ref: "#/components/schemas/Product"}
@@ -1372,11 +1487,12 @@ components:
         delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
     Review:
       type: object
-      required: [customer_name, rating, comment, product, created_at]
+      required: [customer_name, rating, comment, from_store, product, created_at]
       properties:
         customer_name: {type: string}
         rating: {type: integer}
         comment: {type: [string, "null"]}
+        from_store: {type: boolean, description: Told to the store by the customer and typed in by an admin}
         product: {type: object, required: [slug, name], properties: {slug: {type: string}, name: {type: string}}}
         created_at: {type: string, format: date-time}
     OrderInput:
@@ -1429,6 +1545,7 @@ components:
         id: {type: integer}
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         slug: {type: string}
         image: {type: [string, "null"], format: uri}
         position: {type: integer}
@@ -1438,16 +1555,18 @@ components:
       properties:
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         slug: {type: string}
         position: {type: integer, minimum: 0}
     AdminProductImage:
       type: object
-      required: [id, url, alt_ar, alt_fr, position]
+      required: [id, url, alt_ar, alt_fr, alt_en, position]
       properties:
         id: {type: integer}
         url: {type: string, format: uri}
         alt_ar: {type: [string, "null"]}
         alt_fr: {type: [string, "null"]}
+        alt_en: {type: [string, "null"]}
         position: {type: integer}
     AdminProduct:
       type: object
@@ -1456,11 +1575,14 @@ components:
         category_id: {type: integer}
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         slug: {type: string}
         description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
+        description_en: {type: [string, "null"]}
         box_contents_ar: {type: [string, "null"]}
         box_contents_fr: {type: [string, "null"]}
+        box_contents_en: {type: [string, "null"]}
         specs:
           type: array
           items:
@@ -1469,13 +1591,17 @@ components:
             properties:
               label_ar: {type: string}
               label_fr: {type: string}
+              label_en: {type: [string, "null"]}
               value_ar: {type: string}
               value_fr: {type: string}
+              value_en: {type: [string, "null"]}
+        uses: {type: array, items: {$ref: "#/components/schemas/ProductUse"}}
         warranty_months: {type: [integer, "null"]}
         price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         old_price: {type: [string, "null"], description: Amount in MAD}
         cost_price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         stock: {type: integer}
+        low_stock: {type: boolean, description: Visible in the store and at or under the low stock limit}
         active: {type: boolean}
         images: {type: array, items: {$ref: "#/components/schemas/AdminProductImage"}}
         created_at: {type: string, format: date-time}
@@ -1486,11 +1612,14 @@ components:
         category_id: {type: integer}
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         slug: {type: string}
         description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
+        description_en: {type: [string, "null"]}
         box_contents_ar: {type: [string, "null"]}
         box_contents_fr: {type: [string, "null"]}
+        box_contents_en: {type: [string, "null"]}
         specs:
           type: array
           items:
@@ -1499,8 +1628,11 @@ components:
             properties:
               label_ar: {type: string}
               label_fr: {type: string}
+              label_en: {type: [string, "null"]}
               value_ar: {type: string}
               value_fr: {type: string}
+              value_en: {type: [string, "null"]}
+        uses: {type: array, items: {$ref: "#/components/schemas/ProductUse"}}
         warranty_months: {type: [integer, "null"], minimum: 0, maximum: 120}
         price: {type: number, minimum: 0, multipleOf: 0.01}
         old_price: {type: [number, "null"], description: Must be above price}
@@ -1513,9 +1645,11 @@ components:
         id: {type: integer}
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         slug: {type: string}
         description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
+        description_en: {type: [string, "null"]}
         image: {type: [string, "null"], format: uri}
         price: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         old_price: {type: [string, "null"], description: Amount in MAD}
@@ -1535,9 +1669,11 @@ components:
       properties:
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         slug: {type: string}
         description_ar: {type: [string, "null"]}
         description_fr: {type: [string, "null"]}
+        description_en: {type: [string, "null"]}
         price: {type: number, minimum: 0, multipleOf: 0.01}
         old_price: {type: [number, "null"], description: Must be above price}
         active: {type: boolean}
@@ -1551,11 +1687,12 @@ components:
             properties: {product_id: {type: integer}, quantity: {type: integer, minimum: 1, maximum: 100}}
     AdminCity:
       type: object
-      required: [id, name_ar, name_fr, delivery_fee, delivery_cost, active]
+      required: [id, name_ar, name_fr, name_en, delivery_fee, delivery_cost, active]
       properties:
         id: {type: integer}
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         delivery_fee: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         delivery_cost: {type: string, pattern: "^-?\\d+\\.\\d{2}$", examples: ["199.00"], description: Amount in MAD}
         active: {type: boolean}
@@ -1564,6 +1701,7 @@ components:
       properties:
         name_ar: {type: string}
         name_fr: {type: string}
+        name_en: {type: [string, "null"]}
         delivery_fee: {type: number, minimum: 0, multipleOf: 0.01}
         delivery_cost: {type: number, minimum: 0, multipleOf: 0.01}
         active: {type: boolean}
@@ -1588,6 +1726,7 @@ components:
         customer_name: {type: string}
         rating: {type: integer}
         comment: {type: [string, "null"]}
+        from_store: {type: boolean}
         approved: {type: boolean}
         hidden_reason: {type: [string, "null"], enum: [spam, abuse, null]}
         product: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
@@ -1631,6 +1770,10 @@ components:
               note: {type: [string, "null"]}
               user: {type: [string, "null"]}
               created_at: {type: string, format: date-time}
+        reviewable_products:
+          type: array
+          description: Delivered products without a review. Only sent for a single order
+          items: {type: object, properties: {id: {type: integer}, name_ar: {type: string}, name_fr: {type: string}}}
         created_at: {type: string, format: date-time}
     Statistics:
       type: object

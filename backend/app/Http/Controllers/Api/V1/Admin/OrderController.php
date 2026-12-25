@@ -7,9 +7,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdminIndexRequest;
 use App\Http\Requests\Admin\ChangeOrderStatusRequest;
 use App\Http\Requests\Admin\CreateReviewLinkRequest;
+use App\Http\Requests\Admin\RecordReviewRequest;
 use App\Http\Requests\Admin\UpdateOrderRequest;
 use App\Http\Resources\Admin\AdminOrderResource;
+use App\Http\Resources\Admin\AdminReviewResource;
 use App\Models\Order;
+use App\Models\Review;
 use App\Services\OrderExportService;
 use App\Services\OrderService;
 use App\Services\ReviewService;
@@ -112,6 +115,16 @@ class OrderController extends Controller
         $orders->delete($order);
 
         return response()->noContent();
+    }
+
+    /** A review the customer gave by phone or message. Visitors see that the store passed it on. */
+    public function recordReview(RecordReviewRequest $request, Order $order, ReviewService $reviews): JsonResponse
+    {
+        Gate::authorize('create', Review::class);
+
+        $review = $reviews->record($order, $request->validated());
+
+        return (new AdminReviewResource($review->load(['product', 'order'])))->response()->setStatusCode(201);
     }
 
     /** The link is only shown once: the database keeps a hash of it. */

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\PageController;
 use App\Http\Controllers\Web\SitemapController;
+use App\Support\Languages;
 use Illuminate\Support\Facades\Route;
 
 // The React app on the same address as the API. No sessions or cookies are
@@ -13,5 +14,5 @@ Route::withoutMiddleware('web')->group(function () {
     // Arabic is the default language.
     Route::redirect('/', '/ar');
     Route::get('/admin/{path?}', [PageController::class, 'admin'])->where('path', '.*');
-    Route::get('/{locale}/{path?}', [PageController::class, 'store'])->where(['locale' => 'ar|fr', 'path' => '.*']);
+    Route::get('/{locale}/{path?}', [PageController::class, 'store'])->where(['locale' => implode('|', Languages::ALL), 'path' => '.*']);
 });

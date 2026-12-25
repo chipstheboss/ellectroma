@@ -14,13 +14,12 @@ class ReviewLinkController extends Controller
     /** The products this link can review. */
     public function show(string $token): JsonResponse
     {
-        $name = 'name_'.app()->getLocale();
-        $lines = $this->reviews->findUsableLink($token)->order->stockLines()->with('product')->get();
+        $products = ReviewService::reviewable($this->reviews->findUsableLink($token)->order);
 
         return response()->json(['data' => [
-            'products' => $lines->map(fn ($line) => [
-                'id' => $line->product_id,
-                'name' => $line->product->{$name},
+            'products' => $products->map(fn ($product) => [
+                'id' => $product->id,
+                'name' => $product->translated('name'),
             ]),
         ]]);
     }

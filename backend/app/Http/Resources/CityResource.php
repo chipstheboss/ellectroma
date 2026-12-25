@@ -16,11 +16,9 @@ class CityResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $locale = app()->getLocale();
-
         return [
             'id' => $this->id,
-            'name' => $this->{"name_{$locale}"},
+            'name' => $this->translated('name'),
             'delivery_fee' => $this->delivery_fee,
         ];
     }

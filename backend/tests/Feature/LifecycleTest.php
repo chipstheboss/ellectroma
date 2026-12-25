@@ -21,9 +21,10 @@ class LifecycleTest extends TestCase
 
     #[TestWith(['ar', 'منتج تجريبي'])]
     #[TestWith(['fr', 'Produit de test'])]
+    #[TestWith(['en', 'Test product'])]
     public function test_browse_order_confirm_deliver_and_return(string $locale, string $name): void
     {
-        $product = Product::factory()->create(['price' => 200, 'cost_price' => 80, 'stock' => 10]);
+        $product = Product::factory()->create(['name_en' => 'Test product', 'price' => 200, 'cost_price' => 80, 'stock' => 10]);
         $pack = Pack::factory()->create(['price' => 350]);
         $pack->items()->create(['product_id' => $product->id, 'quantity' => 2]);
         $city = City::factory()->create(['delivery_fee' => 35, 'delivery_cost' => 25]);

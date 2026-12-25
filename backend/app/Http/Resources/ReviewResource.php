@@ -14,13 +14,12 @@ class ReviewResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $locale = app()->getLocale();
-
         return [
             'customer_name' => $this->customer_name,
             'rating' => $this->rating,
             'comment' => $this->comment,
-            'product' => ['slug' => $this->product->slug, 'name' => $this->product->{"name_{$locale}"}],
+            'from_store' => $this->from_store,
+            'product' => ['slug' => $this->product->slug, 'name' => $this->product->translated('name')],
             'created_at' => $this->created_at,
         ];
     }

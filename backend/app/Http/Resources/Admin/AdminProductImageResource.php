@@ -20,6 +20,7 @@ class AdminProductImageResource extends JsonResource
             'url' => ImageService::url($this->path),
             'alt_ar' => $this->alt_ar,
             'alt_fr' => $this->alt_fr,
+            'alt_en' => $this->alt_en,
             'position' => $this->position,
         ];
     }

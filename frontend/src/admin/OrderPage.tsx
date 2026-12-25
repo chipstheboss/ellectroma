@@ -4,6 +4,7 @@ import { cents, useLocale, type Locale } from '../i18n'
 import { useOne, useSend, type AdminCity, type AdminOrder, type OrderStatus } from './api'
 import { ContactButtons } from './contact'
 import { localPhone, text, whatsappUrl } from './helpers'
+import { RecordReviewForm } from './RecordReview'
 import { fill, useAdmin } from './text'
 import { Area, Dialog, Errors, Field, Form, Loaded, Page, RemoveButton, Select, StatusBadge } from './ui'
 
@@ -141,6 +142,14 @@ function Order({ order }: { order: AdminOrder }) {
       </section>
 
       {order.status === 'delivered' && <ReviewLink order={order} />}
+      {order.status === 'delivered' && (
+        <section className={box}>
+          <h2 className="mb-2 text-lg">{a.recordReview}</h2>
+          <p className="mb-4">{a.recordText}</p>
+          {/* The key empties the form once a review is saved. */}
+          <RecordReviewForm key={order.reviewable_products.length} order={order} onDone={() => {}} />
+        </section>
+      )}
 
       <div className="lg:col-span-2">
         <RemoveButton
@@ -223,12 +232,15 @@ function ReviewLink({ order }: { order: AdminOrder }) {
     <section className="card p-4 sm:p-5">
       <h2 className="mb-2 text-lg">{a.reviewLink}</h2>
       <p className="mb-3">{a.reviewLinkText}</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2 sm:grid-cols-3">
         <button type="button" className="btn btn-secondary px-3" disabled={create.isPending} onClick={() => make('ar')}>
           {a.linkArabic}
         </button>
         <button type="button" className="btn btn-secondary px-3" disabled={create.isPending} onClick={() => make('fr')}>
           {a.linkFrench}
+        </button>
+        <button type="button" className="btn btn-secondary px-3" disabled={create.isPending} onClick={() => make('en')}>
+          {a.linkEnglish}
         </button>
       </div>
       <Errors error={create.error} />
@@ -246,7 +258,7 @@ function ReviewLink({ order }: { order: AdminOrder }) {
             className="btn border-2 border-navy bg-mint text-navy"
             target="_blank"
             rel="noopener noreferrer"
-            href={whatsappUrl(order.phone, fill(link.locale === 'ar' ? a.reviewMessageAr : a.reviewMessageFr, { url: link.url }))}
+            href={whatsappUrl(order.phone, fill({ ar: a.reviewMessageAr, fr: a.reviewMessageFr, en: a.reviewMessageEn }[link.locale], { url: link.url }))}
           >
             {a.sendWhatsapp}
           </a>

@@ -50,7 +50,7 @@ class StorefrontService
     public function cities(): array
     {
         return $this->remember('cities', fn () => CityResource::collection(
-            City::where('active', true)->orderBy('name_'.app()->getLocale())->get()
+            City::where('active', true)->orderByName()->get()
         ));
     }
 
@@ -128,6 +128,41 @@ class StorefrontService
         $cacheable = (int) ($filters['page'] ?? 1) <= 20 && ($slug === null || $this->hasProduct($slug));
 
         return $cacheable ? $this->remember('reviews:'.json_encode($filters), $load) : $this->send($load());
+    }
+
+    /**
+     * @param  list<string>  $products
+     * @param  list<string>  $packs
+     * @return array<string, mixed>
+     */
+    public function recommendations(array $products, array $packs): array
+    {
+        $load = fn () => new JsonResource(app(RecommendationService::class)->forCart($products, $packs));
+
+        // Carts have endless combinations. An empty one, or a single product, is what most people have.
+        $cacheable = $packs === [] && ($products === [] || (count($products) === 1 && $this->hasProduct($products[0])));
+
+        return $cacheable ? $this->remember('recommendations:'.json_encode($products), $load) : $this->send($load());
+    }
+
+    /**
+     * @param  array<string, mixed>  $answers
+     * @return array<string, mixed>
+     */
+    public function guide(array $answers): array
+    {
+        $answers = $this->clean($answers);
+        $load = fn () => new JsonResource(app(RecommendationService::class)->guide(
+            $answers['category'] ?? null,
+            $answers['use'] ?? null,
+            isset($answers['budget']) ? (int) $answers['budget'] : null,
+        ));
+
+        // Budgets and unknown categories have endless combinations.
+        $cacheable = ! isset($answers['budget'])
+            && (! isset($answers['category']) || in_array($answers['category'], array_column($this->categories()['data'], 'slug'), true));
+
+        return $cacheable ? $this->remember('guide:'.json_encode($answers), $load) : $this->send($load());
     }
 
     private function hasProduct(string $slug): bool

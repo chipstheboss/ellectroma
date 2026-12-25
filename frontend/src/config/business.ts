@@ -4,10 +4,10 @@
  */
 export const business = {
   /** International format, digits only, such as 212612345678. */
-  whatsapp: '',
+  whatsapp: '212632063502',
   /** As it should be displayed. */
-  phone: '',
-  email: '',
+  phone: '0632063502',
+  email: 'supportelectro@gmail.com',
 }
 
 export const TO_FILL = '[TO FILL]'

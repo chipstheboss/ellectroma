@@ -121,7 +121,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
 
-Open <http://localhost:5173>. It goes to `/ar`; French is at `/fr`.
+Open <http://localhost:5173>. It goes to `/ar`; French is at `/fr` and English at `/en`.
 
 The built site always calls the API on its own address, so this file only matters during development.
 
@@ -142,7 +142,8 @@ Create your account with `php artisan admin:create`, then open <http://localhost
 - **Orders:** changing a status cannot be undone. Refused and returned orders put their products back in stock.
 - **Delivery city:** it can change until the order ships, and updates the delivery fee and total.
 - **CSV:** the download uses the filters on screen. It leaves out your costs, so you can give it to a courier.
-- **Reviews:** they can be published, or hidden as spam or abuse only. Nothing deletes them.
+- **Low stock:** a number on Products counts the visible products with 5 units left or fewer. Change the limit with `LOW_STOCK` in `backend/.env`; in production, then run `php artisan optimize`.
+- **Reviews:** they can be published, or hidden as spam or abuse only. Nothing deletes them. **Add a review** records what a real customer told you by phone or WhatsApp: choose their delivered order, and the store shows that you passed it on.
 - **Figures:** Laravel calculates them in `backend/app/Services/StatisticsService.php`. The `?` next to each figure explains its formula, for orders placed in the chosen period.
 - **Photos:** Laravel saves each one in two sizes for the store and one for link previews, without hidden data such as its location. They need the `SUPABASE_STORAGE_*` values in `backend/.env`.
 
@@ -151,8 +152,8 @@ Create your account with `php artisan admin:create`, then open <http://localhost
 The store shows a highlighted `[TO FILL]` wherever a fact is missing. Before opening, search `frontend/src` for `TO FILL` and complete:
 
 - `src/config/business.ts`: WhatsApp number, phone and email. Until the number is set, WhatsApp buttons open the contact page.
-- `src/content/ar.ts` and `fr.ts`: contact, delivery, returns, privacy and terms. Have the legal pages checked against Moroccan law.
-- `src/i18n/ar.ts` and `fr.ts`: the common questions on the home page.
+- `src/content/ar.ts`, `fr.ts` and `en.ts`: contact, delivery, returns, privacy and terms. Have the legal pages checked against Moroccan law.
+- `src/i18n/ar.ts`, `fr.ts` and `en.ts`: the common questions on the home page.
 
 Product descriptions, box contents, warranty, photos and stock come from the API, not from these files. Products without a photo show a drawing.
 

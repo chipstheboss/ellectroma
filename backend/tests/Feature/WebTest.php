@@ -128,6 +128,28 @@ class WebTest extends TestCase
         $this->assertStringNotContainsString('page-data', $this->get('/admin')->getContent());
     }
 
+    public function test_english_pages_are_served_and_linked_to_the_other_languages(): void
+    {
+        Product::factory()->create(['slug' => 'test', 'name_en' => 'Headphones']);
+
+        $this->get('/en/product/test')->assertOk()->assertHeader('Content-Language', 'en')
+            ->assertSee('<html lang="en" dir="ltr">', false)->assertSee('<title>Headphones | Ellectroma</title>', false)
+            ->assertSee('hreflang="en" href="https://shop.test/en/product/test"', false)
+            ->assertSee('hreflang="x-default" href="https://shop.test/ar/product/test"', false);
+        $this->get('/en/nothing')->assertNotFound()->assertSee('This page does not exist');
+    }
+
+    public function test_the_guide_page_comes_with_its_first_question(): void
+    {
+        Product::factory()->create(['slug' => 'test']);
+
+        $page = $this->get('/fr/choose')->assertOk()->assertSee('<title>Aide au choix | Ellectroma</title>', false)->getContent();
+        $queries = $this->script($page, 'page-data')['queries'];
+        $this->assertSame(['fr', '/guide'], $queries[1][0]);
+        $this->assertCount(1, $queries[1][1]['categories']);
+        $this->get('/ar/choose?category=earbuds')->assertOk();
+    }
+
     public function test_sitemap_lists_visible_pages_only(): void
     {
         Category::factory()->create(['slug' => 'earbuds']);
@@ -136,7 +158,7 @@ class WebTest extends TestCase
 
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
         $this->assertNotFalse(simplexml_load_string($xml));
-        foreach (['/ar', '/fr/products', '/ar/category/earbuds', '/fr/product/visible', '/ar/privacy'] as $page) {
+        foreach (['/ar', '/fr/products', '/ar/choose', '/ar/category/earbuds', '/fr/product/visible', '/ar/privacy'] as $page) {
             $this->assertStringContainsString("<loc>https://shop.test{$page}</loc>", $xml);
         }
         $this->assertStringNotContainsString('hidden', $xml);

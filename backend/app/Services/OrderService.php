@@ -153,10 +153,9 @@ class OrderService
             }
         }
 
-        $locale = app()->getLocale();
         foreach ($needed as $productId => $quantity) {
             if ($products[$productId]->stock < $quantity) {
-                $this->fail(__('api.out_of_stock', ['name' => $products[$productId]->{"name_{$locale}"}]));
+                $this->fail(__('api.out_of_stock', ['name' => $products[$productId]->translated('name')]));
             }
         }
 
@@ -165,7 +164,7 @@ class OrderService
             $product = $products[$productId];
             $items[] = [
                 'product_id' => $productId,
-                'name' => $product->{"name_{$locale}"},
+                'name' => $product->translated('name'),
                 'unit_price' => $product->price,
                 'unit_cost' => $product->cost_price,
                 'quantity' => $quantity,
@@ -175,7 +174,7 @@ class OrderService
             $pack = $packs[$packId];
             $items[] = [
                 'pack_id' => $packId,
-                'name' => $pack->{"name_{$locale}"},
+                'name' => $pack->translated('name'),
                 'unit_price' => $pack->price,
                 'unit_cost' => Money::decimal($pack->items->sum(
                     fn ($item) => Money::cents($products[$item->product_id]->cost_price) * $item->quantity

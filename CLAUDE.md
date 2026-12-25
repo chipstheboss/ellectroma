@@ -12,7 +12,9 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 
 - React never connects to Supabase directly. It only calls the Laravel API.
 - Database password and Supabase secret keys stay in `backend/.env`. Never put them in React.
-- Mobile first. Arabic by default (RTL), French second (LTR). Never mix languages on a page.
+- Mobile first. Arabic by default (RTL), then French and English (LTR). Never mix languages on a page.
+- Languages are listed in `backend/app/Support/Languages.php` and `frontend/src/i18n/index.ts`. The admin itself is only in Arabic and French.
+- English product text is optional: read names and texts with `translated()` (`HasTranslations`). A missing English name shows the French one; other missing text is left out.
 - Original design and text. No third-party trademarks.
 - Never invent reviews, ratings, statistics, stock counts or timers.
 
@@ -23,7 +25,7 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - Document every endpoint change in `backend/docs/openapi.yaml`; a test compares it with the routes.
 - Public answers use `app/Http/Resources`, admin answers use `app/Http/Resources/Admin`. Never return an admin resource from a public endpoint.
 - Create orders and change stock or order status only through `OrderService` and `CatalogService`, which lock the rows.
-- API messages go in both `backend/lang/ar` and `backend/lang/fr`.
+- API messages go in `backend/lang/ar`, `fr` and `en`; a test compares their keys.
 - Laravel's tables live in the private `laravel` schema, not `public`, which Supabase exposes through its Data API.
 - Product images use the `supabase` disk in `backend/config/filesystems.php`.
 - Change the database only through Laravel migrations, never in the Supabase dashboard.
@@ -31,15 +33,17 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - Price and stock checks, and row level security, only exist on PostgreSQL. Backend tests use in-memory SQLite; `phpunit.pgsql.xml` runs them on a local PostgreSQL. Tests must never touch Supabase.
 - Money is in MAD, stored as `decimal(10,2)`. Never send `cost_price`, `unit_cost` or `delivery_cost` to the storefront.
 - Every `VITE_` variable is visible to visitors, so never store a secret in one.
-- Text goes in `frontend/src/i18n/ar.ts` and `fr.ts`. The build fails if their keys differ.
+- Text goes in `frontend/src/i18n/ar.ts`, `fr.ts` and `en.ts`. The build fails if their keys differ.
 - Write `[TO FILL]` for missing business facts, never a guess. Contact details are in `frontend/src/config/business.ts`, long texts in `frontend/src/content`.
 - API types in `frontend/src/api/schema.d.ts` are generated: run `npm run api:types` after changing `openapi.yaml`.
 - In `frontend/src/router.tsx`, never share a route object between two routes: React Router empties `lazy` after loading.
 - The admin is in `frontend/src/admin`, loaded only at `/admin`. Never import it from the store. Its text is in `admin/ar.ts` and `admin/fr.ts`.
 - All statistics come from `StatisticsService`; React only displays them. When a formula changes, update its explanation (`f...` keys) in both languages.
-- Reviews can only be hidden with the reason `spam` or `abuse`, never for a low rating, and are never deleted.
+- Reviews can only be hidden with the reason `spam` or `abuse`, never for a low rating, and are never deleted. An admin can record what a customer said, only through `ReviewService::record`: it needs their delivered order and is shown as passed on by the store (`from_store`).
 - In production Laravel serves the built app from `backend/public/build`. `PageService` writes the title, tags, product data and first API answers into the HTML. Its addresses, query keys and image `sizes` must match `frontend/src/router.tsx`, `queries.ts` and the pages.
 - Public catalogue reads go through `StorefrontService`, which caches them. A new model shown in the store must be added to `clearStorefrontOnChange` in `AppServiceProvider`. Never use this cache for orders.
+- Suggestions come from `RecommendationService`. Say "bought together" only from real orders (`MIN_ORDERS`), and show a pack saving only from current prices.
+- The guide at `/choose` uses fixed rules in `RecommendationService::guide`, not AI. A product is only recommended for a use ticked in the admin (`ProductUse`); a new use needs its text in the store and the admin, and `openapi.yaml`.
 - Images go through `ImageService`, which saves `x.webp`, `x-480.webp` and `x.jpg`; the database keeps `x.webp`.
 - Pixels load only after consent, never in `/admin` or on review links, and never receive customer details. A new outside script also needs `SecurityHeaders`.
 - Read settings with `config()`, never `env()` outside `backend/config`: production caches them.
@@ -50,9 +54,10 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - In `backend/phpunit*.xml`, every `<env>` needs the same `<server>` line, or Docker's variables win over the test settings.
 - Image versions are pinned. Shell scripts need LF line endings (`.gitattributes`).
 - Store colors, radius, shadows, type sizes and spacing are theme values in `frontend/src/index.css`: use them, never hard-coded values. The admin keeps its own look in `frontend/src/admin/theme.css`; check it after changing a shared class.
+- Movement is in the "Motion" part of `frontend/src/index.css` and `components/Motion.tsx`. Endless or entering animations go inside `prefers-reduced-motion: no-preference`, and everything must be visible without them.
 - Scrolling rows of cards use `ProductShelf`; grids use `ProductGrid`. Every card shows its photo on `bg-image`, square.
 - Show availability with `Stock` (in stock or not), never the number of items left.
-- Nothing floats over the page except the order bar on phones and the consent question. WhatsApp is in the header.
+- Nothing floats over the page except the order bar on phones, the consent question, the guide button (`GuideButton`, never shown together with those two or while ordering), and the cart panel (`CartPanel`), which only opens when the visitor adds something or presses the cart. WhatsApp is in the header.
 - Use Tailwind's logical utilities (`ms-`, `pe-`, `text-start`), not left/right ones, so RTL works.
 
 ## Checks

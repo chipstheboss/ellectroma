@@ -16,6 +16,7 @@ class ProductFactory extends Factory
             'category_id' => Category::factory(),
             'name_ar' => 'منتج تجريبي',
             'name_fr' => 'Produit de test',
+            'name_en' => null,
             'slug' => fake()->unique()->uuid(),
             'specs' => [],
             'price' => fake()->numberBetween(150, 400),

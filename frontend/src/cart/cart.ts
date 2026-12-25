@@ -82,6 +82,15 @@ export const cart = {
   remove(item: Omit<CartItem, 'quantity'>) {
     save(items.filter((other) => !same(other, item)))
   },
+  /** Puts a pack in place of the units it contains, and keeps any extra ones. */
+  switchToPack(pack: { slug: string; items: { slug: string; quantity: number }[] }) {
+    const rest = items.flatMap((item) => {
+      const inside = item.kind === 'product' && pack.items.find(({ slug }) => slug === item.slug)
+      const quantity = item.quantity - (inside ? inside.quantity : 0)
+      return quantity > 0 ? [{ ...item, quantity }] : []
+    })
+    save([...rest, { kind: 'pack', slug: pack.slug, quantity: 1 }])
+  },
   clear() {
     save([])
   },

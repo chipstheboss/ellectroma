@@ -1,13 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { categoriesQuery, packsQuery, productsQuery } from '../api/queries'
+import { categoriesQuery, packsQuery, productsQuery, reviewsQuery } from '../api/queries'
 import { Picture } from '../components/Art'
-import { GridSkeleton, PackCard, ProductCard, ProductGrid } from '../components/Cards'
+import { GridSkeleton, PackCard, ProductCard, ProductGrid, ReviewCard } from '../components/Cards'
+import { Marquee, RisingText } from '../components/Motion'
 import { ProductShelf } from '../components/ProductShelf'
 import { LoadError, PageMeta, Price, Section, Skeleton, Text } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { business } from '../config/business'
+import { followPointer } from '../followPointer'
 import { useLocale } from '../i18n'
 
 export function HomePage() {
@@ -16,6 +18,7 @@ export function HomePage() {
   const newest = useQuery(productsQuery({ per_page: 8 }, locale))
   const categories = useQuery(categoriesQuery(locale))
   const packs = useQuery(packsQuery(locale))
+  const reviews = useQuery(reviewsQuery({ per_page: 8 }, locale)).data?.data ?? []
 
   // Called best sellers only when there are real sales behind it.
   const hasSales = Boolean(sold.data?.data.length)
@@ -34,9 +37,14 @@ export function HomePage() {
     <>
       <PageMeta />
       <section className="shell pt-4 lg:pt-8">
-        <div className="on-navy grid grid-cols-[1fr_44%] items-end overflow-hidden rounded-card bg-navy text-white md:grid-cols-[1fr_auto]">
+        <div
+          onPointerMove={followPointer}
+          className="spotlight on-navy grid grid-cols-[minmax(0,1fr)_44%] items-end overflow-hidden rounded-card bg-navy text-white md:grid-cols-[minmax(0,1fr)_auto]"
+        >
           <div className="col-span-2 p-5 pb-4 md:col-span-1 md:p-8 md:pb-0 lg:px-14">
-            <h1 className="text-hero text-white md:text-hero-md lg:text-hero-lg">{t.heroTitle}</h1>
+            <h1 className="text-hero text-white md:text-hero-md lg:text-hero-lg">
+              <RisingText>{t.heroTitle}</RisingText>
+            </h1>
             <p className="mt-2 max-w-prose text-white/85 lg:mt-4 lg:text-lg">{t.heroText}</p>
           </div>
           <div className="flex flex-col items-start gap-3 self-center p-5 pt-0 md:self-start md:p-8 md:pt-6 lg:px-14">
@@ -47,20 +55,36 @@ export function HomePage() {
               </div>
             )}
             <Link
-              className="btn btn-primary px-5 lg:min-h-14 lg:px-10 lg:text-lg"
+              className="group btn btn-primary px-4 sm:px-5 lg:min-h-14 lg:px-10 lg:text-lg"
               to={to(hero ? `/product/${hero.slug}` : '/products')}
             >
               {hero ? t.orderNow : t.browse}
+              <svg
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                className="size-5 shrink-0 fill-none stroke-current transition-transform max-[24rem]:hidden duration-300 group-hover:translate-x-1.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-1.5"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 10h13M11 5l5 5-5 5" />
+              </svg>
             </Link>
           </div>
-          <div className="self-end overflow-hidden rounded-ss-card md:col-start-2 md:row-span-2 md:row-start-1 md:min-h-hero md:w-hero md:self-stretch md:rounded-none lg:min-h-hero-lg lg:w-hero-lg">
+          {/* White, and the photo darkens it: the rings show around the product, not over it. */}
+          <div className="parallax relative isolate self-end overflow-hidden rounded-ss-card bg-white md:col-start-2 md:row-span-2 md:row-start-1 md:min-h-hero md:w-hero md:self-stretch md:rounded-none lg:min-h-hero-lg lg:w-hero-lg">
+            <div aria-hidden="true" className="absolute inset-0">
+              <span className="ring" />
+              <span className="ring" />
+              <span className="ring" />
+            </div>
             {isLoading ? (
               <Skeleton className="aspect-square md:aspect-auto md:h-full" />
             ) : (
               hero && (
                 <Picture
                   eager
-                  className="aspect-square bg-image md:aspect-auto md:h-full"
+                  className="relative aspect-square mix-blend-multiply md:aspect-auto md:h-full"
                   src={hero.images[0]?.url}
                   small={hero.images[0]?.small_url}
                   sizes="(min-width: 1024px) 480px, (min-width: 768px) 352px, 44vw"
@@ -73,6 +97,14 @@ export function HomePage() {
         </div>
       </section>
 
+      <Marquee
+        items={[
+          t.whyCodTitle,
+          ...(categories.data ?? []).map((category) => category.name),
+          t.benefitFee,
+        ]}
+      />
+
       {categories.isError ? (
         <LoadError onRetry={() => void categories.refetch()} />
       ) : (
@@ -81,7 +113,7 @@ export function HomePage() {
             <Link
               key={category.slug}
               to={to(`/category/${category.slug}`)}
-              className="card card-lift flex h-full flex-col overflow-hidden text-center font-medium text-navy lg:flex-row lg:items-center lg:text-start"
+              className="card card-lift flex h-full flex-col overflow-hidden text-center hover:bg-mint font-medium text-navy lg:flex-row lg:items-center lg:text-start"
             >
               <Picture
                 className="aspect-square bg-image lg:w-28 lg:shrink-0"
@@ -97,6 +129,18 @@ export function HomePage() {
           ))}
         </ProductShelf>
       )}
+
+      <section className="shell mt-section lg:mt-section-lg">
+        <div className="reveal card flex flex-wrap items-center justify-between gap-4 p-5 sm:p-8">
+          <div>
+            <h2 className="text-section">{t.guideTitle}</h2>
+            <p className="mt-1 max-w-prose">{t.guideText}</p>
+          </div>
+          <Link className="btn btn-primary max-sm:w-full" to={to('/choose')}>
+            {t.guideStart}
+          </Link>
+        </div>
+      </section>
 
       {newest.isError ? (
         <LoadError onRetry={() => void newest.refetch()} />
@@ -118,7 +162,7 @@ export function HomePage() {
                 <Skeleton count={2} className="h-72" />
               ) : (
                 packs.data?.map((pack) => (
-                  <li key={pack.id}>
+                  <li key={pack.id} className="reveal">
                     <PackCard pack={pack} />
                   </li>
                 ))
@@ -135,6 +179,35 @@ export function HomePage() {
           ))}
         </ProductShelf>
       )}
+
+      {/* Only once the store has published real ones. */}
+      {reviews.length > 0 && (
+        <ProductShelf title={t.reviewsTitle} text={t.reviewsNote}>
+          {reviews.map((review, index) => (
+            <ReviewCard key={index} review={review} showProduct />
+          ))}
+        </ProductShelf>
+      )}
+
+      <Section title={t.stepsTitle}>
+        <p className="-mt-4 mb-6 text-lg">{t.stepsText}</p>
+        <ol className="grid gap-3 sm:gap-shelf md:grid-cols-3">
+          {t.steps.map(({ title, text }, index) => (
+            <li key={title} className="reveal group card flex gap-4 p-5 transition-shadow hover:shadow-lift">
+              <span
+                aria-hidden="true"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-navy text-xl font-bold text-mint transition duration-300 group-hover:scale-110 group-hover:bg-mint group-hover:text-navy"
+              >
+                {index + 1}
+              </span>
+              <div>
+                <h3 className="text-lg">{title}</h3>
+                <p className="mt-1">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
 
       <Section title={t.whyTitle}>
         {/* Three reasons, or four once the WhatsApp number is known: no card is ever left alone. */}
@@ -177,8 +250,8 @@ export function HomePage() {
       <Section title={t.faqTitle} aside>
         <div className="card divide-y divide-line px-5 sm:px-8">
           {t.faq.map(({ q, a }) => (
-            <details key={q} className="group">
-              <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-3 text-lg font-medium text-navy [&::-webkit-details-marker]:hidden">
+            <details key={q} className="faq group">
+              <summary className="flex min-h-14 list-none transition-[padding] duration-300 hover:ps-2 items-center justify-between gap-4 py-3 text-lg font-medium text-navy [&::-webkit-details-marker]:hidden">
                 {q}
                 <svg
                   viewBox="0 0 20 20"
@@ -213,11 +286,11 @@ function Reason({
   children?: ReactNode
 }) {
   return (
-    <li className="card flex gap-4 p-5 md:flex-col">
+    <li className="reveal group card flex gap-4 p-5 transition-shadow hover:shadow-lift md:flex-col">
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="size-12 shrink-0 rounded-control bg-mint fill-none stroke-navy p-3"
+        className="draw-hover size-12 shrink-0 rounded-control bg-mint fill-none transition duration-300 group-hover:-rotate-6 group-hover:scale-110 stroke-navy p-3"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
