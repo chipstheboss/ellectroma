@@ -50,6 +50,8 @@ services:
       SUPABASE_STORAGE_URL: ""
       META_PIXEL_ID: ""
       TIKTOK_PIXEL_ID: ""
+      TELEGRAM_BOT_TOKEN: ""
+      TELEGRAM_CHAT_ID: ""
       SESSION_DRIVER: file
       SESSION_DOMAIN: ""
       SESSION_SECURE_COOKIE: "false"

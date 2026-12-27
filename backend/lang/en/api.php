@@ -23,4 +23,7 @@ return [
     'storage_missing' => 'Image storage is not set up yet. Add its keys to the server settings.',
     'login_failed' => 'Wrong email or password.',
     'login_origin' => 'Please log in from the store’s own site.',
+    'telegram_order' => '🛒 New order :number',
+    'telegram_total' => 'Total: :total MAD',
+    'telegram_city' => 'City: :city',
 ];

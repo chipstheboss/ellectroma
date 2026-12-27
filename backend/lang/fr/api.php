@@ -23,4 +23,7 @@ return [
     'storage_missing' => 'Le stockage des images n’est pas encore configuré. Ajoutez ses clés dans la configuration du serveur.',
     'login_failed' => 'E-mail ou mot de passe incorrect.',
     'login_origin' => 'La connexion doit se faire depuis le site de la boutique.',
+    'telegram_order' => '🛒 Nouvelle commande :number',
+    'telegram_total' => 'Total : :total MAD',
+    'telegram_city' => 'Ville : :city',
 ];

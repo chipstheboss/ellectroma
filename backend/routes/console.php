@@ -3,6 +3,7 @@
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\LaunchCheckService;
+use App\Services\TelegramService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -49,6 +50,38 @@ Artisan::command('admin:create', function () {
 
     return 0;
 })->purpose('Create an admin account. There is no public registration.');
+
+Artisan::command('telegram:test', function (TelegramService $telegram) {
+    if (! config('services.telegram.token')) {
+        $this->error('Set TELEGRAM_BOT_TOKEN first. The steps are in README.md.');
+
+        return 1;
+    }
+
+    try {
+        if ($telegram->isEnabled()) {
+            $telegram->send('Ellectroma: test');
+            $this->info('Message sent. Look at Telegram.');
+
+            return 0;
+        }
+
+        $chats = $telegram->chats();
+    } catch (RuntimeException $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+
+    $this->line($chats === []
+        ? 'Send any message to your bot in Telegram, then run this again.'
+        : 'Add the line of your chat to the settings, then run this again:');
+    foreach ($chats as $id => $name) {
+        $this->line("TELEGRAM_CHAT_ID={$id}   ({$name})");
+    }
+
+    return 1;
+})->purpose('Find your Telegram chat number, or send a test alert');
 
 Artisan::command('store:check', function (LaunchCheckService $checks) {
     $failed = 0;

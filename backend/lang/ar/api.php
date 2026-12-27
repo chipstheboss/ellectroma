@@ -23,4 +23,7 @@ return [
     'storage_missing' => 'لم يتم إعداد تخزين الصور بعد. أضف مفاتيح التخزين في إعدادات الخادم.',
     'login_failed' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     'login_origin' => 'يجب تسجيل الدخول من موقع المتجر.',
+    'telegram_order' => '🛒 طلب جديد :number',
+    'telegram_total' => 'المجموع: :total درهم',
+    'telegram_city' => 'المدينة: :city',
 ];

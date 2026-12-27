@@ -48,6 +48,7 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - The guide at `/choose` uses fixed rules in `RecommendationService::guide`, not AI. A product is only recommended for a use ticked in the admin (`ProductUse`); a new use needs its text in the store and the admin, and `openapi.yaml`.
 - Images go through `ImageService`, which saves `x.webp`, `x-480.webp` and `x.jpg`; the database keeps `x.webp`.
 - Pixels load only after consent, never in `/admin` or on review links, and never receive customer details. A new outside script also needs `SecurityHeaders`.
+- New orders are announced by `TelegramService`, after the answer is sent. Never put customer details in the message, and never log its errors as they come: the address contains the token.
 - Read settings with `config()`, never `env()` outside `backend/config`: production caches them.
 - `php artisan store:check` lists what is unsafe or unfinished before launch. `scripts/package.ps1` builds the upload.
 - Docker: `compose.yaml` is development, with its own local database; `compose.prod.yaml` and `deploy.sh` are production on a server. Render (free) uses `render.yaml` and the last stage of `docker/php/Dockerfile`, which must stay last; every push to `main` deploys there and migrates. Never put `${...}` or Supabase values in `compose.yaml`, and never add seeding to production.

@@ -148,6 +148,18 @@ Create your account with `php artisan admin:create`, then open <http://localhost
 - **Sales reports:** `/admin/reports` compares a period with the one before it, shows the trend by day, week or month, and sales by product, category and city. The trend, products and cities can be downloaded as CSV. Three years at most.
 - **Photos:** Laravel saves each one in two sizes for the store and one for link previews, without hidden data such as its location. They need the `SUPABASE_STORAGE_*` values in `backend/.env`.
 
+### Telegram alert for each new order
+
+1. In Telegram, open **@BotFather**, send `/newbot` and follow the questions. It gives you a token.
+2. In `backend/.env`, set `TELEGRAM_BOT_TOKEN` to that token. It is a password: anyone who has it controls the bot.
+3. Open your new bot in Telegram and send it any message.
+4. In `backend`, run `php artisan telegram:test`. It shows your `TELEGRAM_CHAT_ID`: add it to `backend/.env`.
+5. Run `php artisan telegram:test` again. A test message arrives.
+
+Online, set the same two values in the settings there: on Render under **Environment**, on PHP hosting in `.env` followed by `php artisan optimize`, with Docker in `backend/.env.production` followed by `./deploy.sh`.
+
+The message shows the order number, products, total, city and a link to the order in the admin. The customer's name, phone and address are not sent to Telegram. If Telegram does not work, the order is still saved and the error is in the Laravel log. Docker on your computer never sends alerts.
+
 ## 5. Fill in your business details
 
 The store shows a highlighted `[TO FILL]` wherever a fact is missing. Before opening, search `frontend/src` for `TO FILL` and complete:
