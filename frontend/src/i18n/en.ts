@@ -168,6 +168,7 @@ export const en: Messages = {
   specs: 'Specifications',
   boxContents: 'What’s in the box',
   warranty: 'Warranty',
+  warrantyLength: '{n}, in addition to the legal warranty',
   related: 'Other products',
   addToCart: 'Add to cart',
   viewCart: 'View cart',

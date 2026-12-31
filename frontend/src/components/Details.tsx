@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Text } from './ui'
 
 export function Benefits({ items }: { items: string[] }) {
   return (
@@ -17,9 +16,7 @@ export function Benefits({ items }: { items: string[] }) {
             <circle cx="12" cy="12" r="12" className="fill-mint" stroke="none" />
             <path d="m7 12.500 3.500 3.500 6.500-7.500" />
           </svg>
-          <span>
-            <Text>{item}</Text>
-          </span>
+          <span>{item}</span>
         </li>
       ))}
     </ul>

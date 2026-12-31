@@ -35,7 +35,7 @@ Cash-on-delivery online store for Morocco selling unbranded electronics: earbuds
 - Money is in MAD, stored as `decimal(10,2)`. Never send `cost_price`, `unit_cost` or `delivery_cost` to the storefront.
 - Every `VITE_` variable is visible to visitors, so never store a secret in one.
 - Text goes in `frontend/src/i18n/fr.ts` and `en.ts`. The build fails if their keys differ.
-- Write `[TO FILL]` for missing business facts, never a guess. Contact details are in `frontend/src/config/business.ts`, long texts in `frontend/src/content`.
+- Write `[TO FILL]` for missing business facts, never a guess. The store hides any line that contains it, and any empty product field with its title. Contact details are in `frontend/src/config/business.ts`, long texts in `frontend/src/content`.
 - API types in `frontend/src/api/schema.d.ts` are generated: run `npm run api:types` after changing `openapi.yaml`.
 - In `frontend/src/router.tsx`, never share a route object between two routes: React Router empties `lazy` after loading.
 - The admin is in `frontend/src/admin`, loaded only at `/admin`. Never import it from the store. Its text is in `admin/ar.ts` and `admin/fr.ts`.

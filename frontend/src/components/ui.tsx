@@ -1,28 +1,8 @@
 import { useId, useLayoutEffect, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { clampQuantity, MAX_QUANTITY } from '../cart/cart'
-import { TO_FILL } from '../config/business'
 import { fill, useLocale } from '../i18n'
 import { isServedPage, removeServedTags } from '../pageData'
-
-/** Text in which every [TO FILL] stands out. */
-export function Text({ children }: { children: string }) {
-  const parts = children.split(TO_FILL)
-  return parts.map((part, index) => (
-    <span key={index}>
-      {index > 0 && (
-        <mark
-          dir="ltr"
-          lang="en"
-          className="rounded bg-amber-100 px-1.5 text-amber-950"
-        >
-          {TO_FILL}
-        </mark>
-      )}
-      {part}
-    </span>
-  ))
-}
 
 export function PageMeta({
   title,

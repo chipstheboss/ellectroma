@@ -6,8 +6,7 @@ import { Benefits, Details, DetailsBlock } from '../components/Details'
 import { Gallery } from '../components/Gallery'
 import { PageLoader } from '../components/Motion'
 import { OrderPanel } from '../components/OrderPanel'
-import { LoadError, NotFound, PageMeta, Price, Stock, Text } from '../components/ui'
-import { TO_FILL } from '../config/business'
+import { LoadError, NotFound, PageMeta, Price, Stock } from '../components/ui'
 import { useLocale } from '../i18n'
 import { useViewContent } from '../useViewContent'
 
@@ -61,11 +60,11 @@ export function PackPage() {
             ))}
           </ul>
         </DetailsBlock>
-        <DetailsBlock title={t.description}>
-          <p className="whitespace-pre-line">
-            <Text>{pack.description ?? TO_FILL}</Text>
-          </p>
-        </DetailsBlock>
+        {pack.description && (
+          <DetailsBlock title={t.description}>
+            <p className="whitespace-pre-line">{pack.description}</p>
+          </DetailsBlock>
+        )}
       </Details>
     </div>
   )

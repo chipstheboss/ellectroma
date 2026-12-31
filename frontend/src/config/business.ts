@@ -1,6 +1,6 @@
 /**
- * Facts only the store owner knows. Leave a value empty and the site shows
- * [TO FILL] in its place. Never guess one.
+ * Facts only the store owner knows. Leave a value empty and the site hides
+ * its line. Never guess one.
  */
 export const business = {
   /** International format, digits only, such as 212612345678. */
@@ -10,4 +10,5 @@ export const business = {
   email: 'supportelectro@gmail.com',
 }
 
+/** Marks a missing fact in `src/content`. Visitors never see a line that contains it. */
 export const TO_FILL = '[TO FILL]'

@@ -3,13 +3,13 @@ import { useId, useState, type KeyboardEvent, type Ref } from 'react'
 import { citiesQuery, type City } from '../api/queries'
 import { useLocale } from '../i18n'
 
-/** Ignore accents and capital letters. */
+/** Ignore accents, capital letters, spaces, hyphens and apostrophes: "mdiq" finds "M'diq". */
 const simplify = (text: string) =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .trim()
+    .replace(/[\s'’-]/g, '')
 
 /** Searchable city list that also works with the keyboard alone. */
 export function CityField({

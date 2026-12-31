@@ -7,7 +7,7 @@ import { GridSkeleton, PackCard, ProductCard, ProductGrid, ReviewCard } from '..
 import { HeadsetColors } from '../components/HeadsetColors'
 import { Marquee, RisingText } from '../components/Motion'
 import { ProductShelf } from '../components/ProductShelf'
-import { LoadError, PageMeta, Price, Section, Skeleton, Text } from '../components/ui'
+import { LoadError, PageMeta, Price, Section, Skeleton } from '../components/ui'
 import { WhatsAppLink } from '../components/WhatsApp'
 import { business } from '../config/business'
 import { followPointer } from '../followPointer'
@@ -269,7 +269,7 @@ export function HomePage() {
                 </svg>
               </summary>
               <p className="pb-5">
-                <Text>{a}</Text>
+                {a}
               </p>
             </details>
           ))}

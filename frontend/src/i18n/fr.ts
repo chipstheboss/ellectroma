@@ -166,6 +166,7 @@ export const fr = {
   specs: 'Caractéristiques',
   boxContents: 'Contenu de la boîte',
   warranty: 'Garantie',
+  warrantyLength: '{n}, en plus de la garantie légale',
   related: 'Autres produits',
   addToCart: 'Ajouter au panier',
   viewCart: 'Voir le panier',

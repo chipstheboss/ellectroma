@@ -162,7 +162,7 @@ The message shows the order number, products, total, city and a link to the orde
 
 ## 5. Fill in your business details
 
-The store shows a highlighted `[TO FILL]` wherever a fact is missing. Before opening, search `frontend/src` for `TO FILL` and complete:
+Visitors never see a missing fact: its line, or the whole section, is hidden. Before opening, search `frontend/src/content` for `TO FILL` and complete what is left. All the texts are in:
 
 - `src/config/business.ts`: WhatsApp number, phone and email. Until the number is set, WhatsApp buttons open the contact page.
 - `src/content/fr.ts` and `en.ts`: contact, delivery, returns, privacy and terms. Have the legal pages checked against Moroccan law.

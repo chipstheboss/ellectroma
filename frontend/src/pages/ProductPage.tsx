@@ -22,9 +22,7 @@ import {
   Skeleton,
   Stars,
   Stock,
-  Text,
 } from '../components/ui'
-import { TO_FILL } from '../config/business'
 import { fill, useLocale } from '../i18n'
 import { useViewContent } from '../useViewContent'
 
@@ -63,12 +61,11 @@ function Product({ product }: { product: ProductDetail }) {
     )
     .slice(0, 4)
 
-  const warranty =
-    product.warranty_months === null
-      ? TO_FILL
-      : product.warranty_months === 0
-        ? t.noWarranty
-        : months(product.warranty_months)
+  // Null means not decided yet: nothing is shown. 0 means no warranty.
+  const warranty = product.warranty_months ? months(product.warranty_months) : null
+  const noWarranty = product.warranty_months === 0
+  const hasDetails =
+    product.description || product.specs.length > 0 || product.box_contents || product.warranty_months !== null
 
   return (
     <>
@@ -98,48 +95,47 @@ function Product({ product }: { product: ProductDetail }) {
             items={[
               t.benefitCod,
               t.benefitFee,
-              product.warranty_months === 0
-                ? t.noWarranty
-                : fill(t.benefitWarranty, { n: warranty }),
+              ...(noWarranty ? [t.noWarranty] : []),
+              ...(warranty ? [fill(t.benefitWarranty, { n: warranty })] : []),
             ]}
           />
           <OrderPanel item={{ ...product, kind: 'product' }} inStock={product.in_stock} />
         </div>
 
-        <Details>
-          <DetailsBlock title={t.description}>
-            <p className="whitespace-pre-line">
-              <Text>{product.description ?? TO_FILL}</Text>
-            </p>
-          </DetailsBlock>
-          <DetailsBlock title={t.specs}>
-            {product.specs.length > 0 ? (
-              <dl>
-                {product.specs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="flex justify-between gap-4 border-b border-line py-2 last:border-0"
-                  >
-                    <dt>{spec.label}</dt>
-                    <dd className="text-end font-medium text-navy">{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <Text>{TO_FILL}</Text>
+        {hasDetails && (
+          <Details>
+            {product.description && (
+              <DetailsBlock title={t.description}>
+                <p className="whitespace-pre-line">{product.description}</p>
+              </DetailsBlock>
             )}
-          </DetailsBlock>
-          <DetailsBlock title={t.boxContents}>
-            <p className="whitespace-pre-line">
-              <Text>{product.box_contents ?? TO_FILL}</Text>
-            </p>
-          </DetailsBlock>
-          <DetailsBlock title={t.warranty}>
-            <p>
-              <Text>{warranty}</Text>
-            </p>
-          </DetailsBlock>
-        </Details>
+            {product.specs.length > 0 && (
+              <DetailsBlock title={t.specs}>
+                <dl>
+                  {product.specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="flex justify-between gap-4 border-b border-line py-2 last:border-0"
+                    >
+                      <dt>{spec.label}</dt>
+                      <dd className="text-end font-medium text-navy">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </DetailsBlock>
+            )}
+            {product.box_contents && (
+              <DetailsBlock title={t.boxContents}>
+                <p className="whitespace-pre-line">{product.box_contents}</p>
+              </DetailsBlock>
+            )}
+            {(warranty || noWarranty) && (
+              <DetailsBlock title={t.warranty}>
+                <p>{warranty ? fill(t.warrantyLength, { n: warranty }) : t.noWarranty}</p>
+              </DetailsBlock>
+            )}
+          </Details>
+        )}
       </div>
 
       <div id="reviews">
